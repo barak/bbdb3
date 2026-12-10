@@ -1738,7 +1738,7 @@ See also `bbdb-silent'.")
     (notmuch                    ; the notmuch user agent
      ,(lambda () (add-hook 'notmuch-hello-mode-hook #'bbdb-insinuate-notmuch)))
     (sc                                 ; supercite
-     ,(lambda () (add-hook 'sc-load-hook #'bbdb-insinuate-sc)))
+     ,(lambda () (with-eval-after-load 'supercite (bbdb-insinuate-sc))))
     (anniv                      ; anniversaries
      ,(lambda () (add-hook 'diary-list-entries-hook #'bbdb-anniv-diary-entries)))
     (pgp                        ; pgp-mail
