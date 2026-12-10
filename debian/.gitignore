@@ -6,3 +6,8 @@
 /bbdb3/
 /debhelper-build-stamp
 /files
+/.debhelper/
+/elpa-bbdb3/
+/elpa-stage/
+/tmp/
+!/elpa-bbdb3.info

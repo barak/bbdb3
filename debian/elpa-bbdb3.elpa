@@ -1,0 +1,2 @@
+debian/elpa-stage/*.el
+debian/elpa-stage/bbdb.sty

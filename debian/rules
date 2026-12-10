@@ -2,18 +2,35 @@
 # Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
 
-%:
-	dh $@ --without single-binary
+include /usr/share/dpkg/pkg-info.mk
 
-override_dh_auto_configure:
-	dh_auto_configure -- \
-		--without-vm-dir \
-		--docdir='$${datarootdir}/doc/bbdb3' \
-		--with-lispdir='$${datadir}/emacs/site-lisp/bbdb3'
+# Upstream's Emacs package is called "bbdb"; dh_elpa would otherwise
+# guess "bbdb3" from the binary package name elpa-bbdb3.
+export ELPA_NAME = bbdb
+
+# dh_elpa installs the package here, naming the directory after the
+# version in bbdb-pkg.el.  bbdb-site.el records it as the place where
+# bbdb.sty lives.
+ELPA_DIR = /usr/share/emacs/site-lisp/elpa-src/$(ELPA_NAME)-$(DEB_VERSION_UPSTREAM)
+STAGE = debian/elpa-stage
+
+%:
+	dh $@
 
 override_dh_auto_build:
-	dh_auto_build -- pkgdatadir='$${datarootdir}/bbdb3'
+	dh_auto_build -- pkgdatadir='$(ELPA_DIR)'
 
+# Instead of "make install", stage what belongs in the ELPA package, as
+# upstream's "make elpa" does: the Lisp sources, including the generated
+# bbdb-site.el and bbdb-pkg.el, plus bbdb.sty.  Leave out bbdb-loaddefs.el
+# (dh_elpa generates bbdb-autoloads.el instead) and the build-only
+# bbdb-genloaddefs.el.  debian/elpa installs from the staging area.
 override_dh_auto_install:
-	dh_auto_install -- pkgdatadir='$${datarootdir}/bbdb3'
+	rm -rf $(STAGE)
+	mkdir -p $(STAGE)
+	cp -p lisp/*.el tex/bbdb.sty $(STAGE)
+	rm $(STAGE)/bbdb-loaddefs.el $(STAGE)/bbdb-genloaddefs.el
 
+# Catch a mismatch between ELPA_DIR and where dh_elpa put things.
+execute_after_dh_elpa:
+	test -f debian/elpa-bbdb3$(ELPA_DIR)/bbdb.sty

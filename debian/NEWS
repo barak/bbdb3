@@ -1,0 +1,9 @@
+bbdb3 (3.3.0-1) unstable; urgency=medium
+
+  BBDB is now packaged as elpa-bbdb3 and is managed by the Emacs package
+  system; bbdb3 is a transitional package.  BBDB's commands are
+  autoloaded when Emacs starts, so init files need not, and must not,
+  load bbdb-loaddefs any more: remove any (require 'bbdb-loaddefs) and
+  keep calling (bbdb-initialize ...) as before.
+
+ -- Barak A. Pearlmutter <bap@debian.org>  Thu, 10 Dec 2026 20:05:57 +0000

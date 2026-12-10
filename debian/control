@@ -1,27 +1,34 @@
 Source: bbdb3
-Section: mail
+Section: editors
 Maintainer: Debian Emacsen team <debian-emacsen@lists.debian.org>
 Uploaders: Barak A. Pearlmutter <bap@debian.org>
 Build-Depends: debhelper-compat (= 14),
-	       emacs,
-	       mu4e,
-	       wl,
-	       elpa-notmuch,
+	       dh-sequence-elpa,
+	       texinfo,
 Standards-Version: 4.7.4
 Homepage: https://savannah.nongnu.org/projects/bbdb/
 Vcs-Git: https://salsa.debian.org/emacsen-team/bbdb3.git
 Vcs-Browser: https://salsa.debian.org/emacsen-team/bbdb3
 
-Package: bbdb3
+Package: elpa-bbdb3
 Architecture: all
 Recommends: emacs
-Enhances: wl, wl-beta, mu4e, vm, elpa-notmuch
-Replaces: bbdb
+Enhances: elpa-notmuch, mu4e, vm, wl, wl-beta
 Provides: bbdb
-Breaks: bbdb (<< 3)
+Replaces: bbdb, bbdb3 (<< 3.3.0-1~)
+Breaks: bbdb (<< 3), bbdb3 (<< 3.3.0-1~)
 Description: Reboot of the BBDB Insidious Big Brother Database for Emacs
  This is a reboot of BBDB, the Insidious Big Brother Database for GNU
  Emacs.  It provides an address book for email and snail mail
  addresses, phone numbers and the like.  It can be linked with various
  Emacs mail clients (Message and Mail mode, Rmail, Gnus, MH-E, Mu4e,
  VM, Wanderlust, and notmuch).  BBDB is fully customizable.
+
+Package: bbdb3
+Section: oldlibs
+Architecture: all
+Depends: elpa-bbdb3,
+Description: Reboot of the BBDB Insidious Big Brother Database (transitional package)
+ This is a transitional package easing the upgrade from the bbdb3
+ package to the elpa-bbdb3 package, following the Debian Emacsen Team
+ addons packaging policy.  It can safely be removed.

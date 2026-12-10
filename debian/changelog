@@ -1,19 +1,32 @@
-bbdb3 (3.3.0-1) UNRELEASED; urgency=medium
+bbdb3 (3.3.0-1) unstable; urgency=medium
 
   * New upstream release
   * d/control: Bump standards version to 4.7.4
   * d/rules: debhelper compat level 14
-  * Install via debian/tmp, with debian/bbdb3.install and debian/not-installed
-    listing what to keep and drop, rather than via the single-binary addon.
-  * d/emacsen-install: drop skipping bbdb-pkg.el, which is no longer shipped.
   * Homepage is on savannah.nongnu.org; use https URLs in d/copyright.
   * d/upstream/metadata: add Bug-Submit.
-  * d/rules: do not disable documentation since there is now a proper info page
+  * Build and ship the Info manual, now that upstream has a proper one.
   * d/copyright: updates
   * debian/copyright: use spaces rather than tabs to start continuation lines.
   * Upgrade upstream signing key to new packet format.
+  * Modernize Emacs integration by migrating to dh-elpa.
+    - Rename binary package bbdb3 to elpa-bbdb3, per the Debian Emacsen
+      Team addons packaging policy; bbdb3 is now a transitional package.
+    - Drop the hand-written emacsen-{install,remove,startup} scripts and
+      the emacsen-compat file.  They byte-compiled nothing for the "emacs"
+      flavor used by all current Emacs packages.  dh-elpa now handles byte
+      compilation, autoloads and the load-path.
+    - Remove the obsolete conffile /etc/emacs/site-start.d/50bbdb3.el.
+    - Ship all mail user agent interfaces (vm, mu4e, wl, notmuch); they
+      byte-compile whether or not the corresponding MUA is installed.
+    - Ship bbdb.sty alongside the Lisp files, where bbdb-site.el
+      looks for it.
+    - Build-Depends: drop emacs, mu4e, wl and elpa-notmuch; add
+      dh-sequence-elpa and texinfo.
+    - Section: editors.
+    - d/NEWS: tell users not to load bbdb-loaddefs from init files.
 
- -- Barak A. Pearlmutter <bap@debian.org>  Thu, 10 Dec 2026 18:28:16 +0000
+ -- Barak A. Pearlmutter <bap@debian.org>  Thu, 10 Dec 2026 20:05:57 +0000
 
 bbdb3 (3.2.2d-3) unstable; urgency=medium
 

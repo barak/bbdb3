@@ -1,6 +1,0 @@
-# Byte compilation happens at install time, via emacsen-common.
-usr/share/emacs/site-lisp/bbdb3/*.elc
-# dh_installchangelogs installs the upstream ChangeLog under its standard name.
-usr/share/doc/bbdb3/ChangeLog
-# debian/copyright points at the GPL in /usr/share/common-licenses.
-usr/share/doc/bbdb3/COPYING
