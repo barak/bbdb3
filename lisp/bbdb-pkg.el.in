@@ -1,4 +1,4 @@
-;;; bbdb-pkg.el --- package metadata for BBDB  -*- no-byte-compile: t -*-
+;;; bbdb-pkg.el --- package metadata for BBDB  -*- no-byte-compile: t; lexical-binding: t -*-
 (define-package "@PACKAGE_NAME@" "@PACKAGE_VERSION@"
   "The Insidious Big Brother Database for GNU Emacs"
   '((emacs "25.1"))
