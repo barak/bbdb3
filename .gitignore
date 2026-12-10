@@ -6,7 +6,10 @@
 /lisp/TAGS
 /doc/bbdb.pdf
 /doc/bbdb.t2p/
+/doc/bbdb.t2d/
 /doc/texinfo.tex
+/doc/version.texi
+/doc/stamp-vti
 /doc/dir
 /bbdb-*.tar
 /bbdb-*.tar.gz

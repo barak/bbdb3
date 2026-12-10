@@ -19,7 +19,14 @@
 # along with BBDB.  If not, see <https://www.gnu.org/licenses/>.
 
 info_TEXINFOS = bbdb.texi
-bbdb_TEXINFOS = doclicense.texi gpl.texi
+# Automake generates version.texi (and stamp-vti) itself, from the
+# package version, because bbdb.texi says "@include version.texi".
+bbdb_TEXINFOS = doclicense.texi gpl.texi version.texi
+
+# makeinfo is strict about cross-references and node structure; keep it
+# that way rather than papering over problems in the manual.
+AM_MAKEINFOFLAGS = --no-split
+AM_MAKEINFOHTMLFLAGS = --no-split
 
 if PDF
 doc_DATA = bbdb.pdf
