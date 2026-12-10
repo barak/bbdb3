@@ -21,8 +21,12 @@
 
 (defconst bbdb-version "@PACKAGE_VERSION@" "Version of BBDB.")
 
-(if (< emacs-major-version 24)
-  (user-error "BBDB %s requires GNU Emacs 24 or later" bbdb-version))
+(defconst bbdb-required-emacs-version "25.1"
+  "Oldest version of GNU Emacs that BBDB supports.")
+
+(when (version< emacs-version bbdb-required-emacs-version)
+  (user-error "BBDB %s requires GNU Emacs %s or later"
+              bbdb-version bbdb-required-emacs-version))
 
 (defcustom bbdb-tex-path
   (let* ((default "@pkgdatadir@")

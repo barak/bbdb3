@@ -1379,16 +1379,14 @@ Add optional string IDENT to the prompt as identifier when reading FIELD."
 (defun bbdb-read-organization (&optional init ident)
   "Read organization.
 Add optional string IDENT to the prompt as identifier when reading organization."
-  (if (string< "24.3" emacs-version)
-      (let ((crm-separator
-             (concat "[ \t\n]*"
-                     (cadr (assq 'organization bbdb-separator-alist))
-                     "[ \t\n]*"))
-            (crm-local-completion-map bbdb-crm-local-completion-map))
-        (completing-read-multiple (concat ident "Organizations: ")
-                                  bbdb-organization-list
-                                  nil nil init))
-    (bbdb-split 'organization (bbdb-read-string (concat ident "Organizations: ") init))))
+  (let ((crm-separator
+         (concat "[ \t\n]*"
+                 (cadr (assq 'organization bbdb-separator-alist))
+                 "[ \t\n]*"))
+        (crm-local-completion-map bbdb-crm-local-completion-map))
+    (completing-read-multiple (concat ident "Organizations: ")
+                              bbdb-organization-list
+                              nil nil init)))
 
 ;; The name `bbdb-read-address' might fit better.
 (defun bbdb-record-edit-address (&optional address label ignore-country ident)
@@ -2730,12 +2728,8 @@ one arg RECORD to define the default value for ALIAS of RECORD."
                 (collection (if delete
                                 (or r-a-list (error "Record has no alias"))
                               (bbdb-get-mail-aliases))))
-            (setq a-list (if (string< "24.3" emacs-version)
-                             (completing-read-multiple prompt collection nil
-                                                       delete nil nil alias)
-                          (bbdb-split bbdb-mail-alias-field
-                                      (completing-read prompt collection nil
-                                                       delete nil nil alias))))))
+            (setq a-list (completing-read-multiple prompt collection nil
+                                                  delete nil nil alias))))
         (dolist (a a-list)
           (if delete
               (setq r-a-list (delete a r-a-list))

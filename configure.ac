@@ -42,9 +42,10 @@ AM_CONDITIONAL([DOCS], [test x${enable_docs} = xyes])
 # Checks for programs.
 AC_PROG_INSTALL
 
-# Search for Emacs
+# Search for Emacs.  AM_PATH_LISPDIR sets EMACS and lispdir.
 AM_PATH_LISPDIR
-AS_IF([test "$EMACS" = no], [AC_MSG_ERROR([cannot find Emacs])])
+AS_IF([test "x$EMACS" = xno], [AC_MSG_ERROR([cannot find Emacs])])
+EMACS_VERSION_CHECK([25.1])
 
 # Checks for libraries.
 EMACS_VM

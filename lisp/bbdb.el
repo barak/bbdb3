@@ -4,7 +4,7 @@
 
 ;; Maintainer: Roland Winkler <winkler@gnu.org>
 ;; Version: 3.2.2d
-;; Package-Requires: ((emacs "24") (cl-lib "0.5"))
+;; Package-Requires: ((emacs "25.1"))
 
 ;; This file is part of the Insidious Big Brother Database (aka BBDB),
 
@@ -2008,13 +2008,9 @@ Almost the inverse function of `bbdb-concat'."
   (if (symbolp separator)
       (setq separator (car (or (cdr (assq separator bbdb-separator-alist))
                                bbdb-default-separator))))
-  (if (<= 24.4 (string-to-number emacs-version))
-      ;; `split-string' applied to an empty STRING gives nil.
-      (split-string string separator t
-                    (unless (string-match separator " \t\n") "[ \t\n]*"))
-    (unless (string-match separator " \t\n")
-      (setq separator (concat "[ \t\n]*" separator "[ \t\n]*")))
-    (split-string (bbdb-string-trim string) separator t)))
+  ;; `split-string' applied to an empty STRING gives nil.
+  (split-string string separator t
+                (unless (string-match separator " \t\n") "[ \t\n]*")))
 
 (defun bbdb-concat (separator &rest strings)
   "Concatenate STRINGS to a string sticking in SEPARATOR.
@@ -4408,7 +4404,7 @@ then the window will be split horizontally rather than vertically."
                           (set-window-buffer window buffer)
                           (cond (bbdb-dedicated-window
                                  (set-window-dedicated-p window bbdb-dedicated-window))
-                                ((fboundp 'display-buffer-record-window) ; GNU Emacs >= 24.1
+                                (t
                                  (set-window-prev-buffers window nil)
                                  (display-buffer-record-window 'window window buffer)))
                           (if select (select-window window))
@@ -4440,8 +4436,7 @@ then the window will be split horizontally rather than vertically."
                    (set-window-buffer window buffer) ; might fail
                    (cond (bbdb-dedicated-window
                           (set-window-dedicated-p window bbdb-dedicated-window))
-                         ((and (fboundp 'display-buffer-record-window) ; GNU Emacs >= 24.1
-                               (not (eql bbdb-pop-up-window-size 1.0)))
+                         ((not (eql bbdb-pop-up-window-size 1.0))
                           (set-window-prev-buffers window nil)
                           (display-buffer-record-window 'window window buffer)))
                    (if select (select-window window)))
