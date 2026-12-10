@@ -1,1 +1,6 @@
-(define-package "@PACKAGE_NAME@" "@PACKAGE_VERSION@" "The Insidious Big Brother Database for GNU Emacs" '((emacs "25.1")))
+;;; bbdb-pkg.el --- package metadata for BBDB  -*- no-byte-compile: t -*-
+(define-package "@PACKAGE_NAME@" "@PACKAGE_VERSION@"
+  "The Insidious Big Brother Database for GNU Emacs"
+  '((emacs "25.1"))
+  :keywords '("comm" "convenience" "mail" "news")
+  :url "https://savannah.nongnu.org/projects/bbdb/")

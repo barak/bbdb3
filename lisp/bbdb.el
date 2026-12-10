@@ -5,6 +5,8 @@
 ;; Maintainer: Roland Winkler <winkler@gnu.org>
 ;; Version: 3.2.2d
 ;; Package-Requires: ((emacs "25.1"))
+;; Keywords: comm convenience mail news
+;; URL: https://savannah.nongnu.org/projects/bbdb/
 
 ;; This file is part of the Insidious Big Brother Database (aka BBDB),
 
