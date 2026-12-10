@@ -29,8 +29,9 @@ AC_CONFIG_SRCDIR([lisp/bbdb.el])
 AC_CONFIG_MACRO_DIRS([m4])
 AC_CONFIG_AUX_DIR([build-aux])
 
-# We need GNU Automake 1.13 for AM_ELCFLAGS.
-AM_INIT_AUTOMAKE([1.13 -Wall gnu])
+# AM_ELCFLAGS and the "info-in-builddir" option require GNU Automake 1.13
+# or newer.
+AM_INIT_AUTOMAKE([1.13 -Wall gnu info-in-builddir])
 
 # Process options
 AC_MSG_CHECKING([enable_docs])
@@ -42,6 +43,7 @@ AM_CONDITIONAL([DOCS], [test x${enable_docs} = xyes])
 
 # Checks for programs.
 AC_PROG_INSTALL
+AC_PROG_SED
 
 # Search for Emacs.  AM_PATH_LISPDIR sets EMACS and lispdir.
 AM_PATH_LISPDIR
