@@ -18,7 +18,7 @@
 # GNU General Public License for more details.
 # 
 # You should have received a copy of the GNU General Public License
-# along with BBDB.  If not, see <http://www.gnu.org/licenses/>.
+# along with BBDB.  If not, see <https://www.gnu.org/licenses/>.
 
 # --batch implies --no-init-file, yet let's be explicit about what we want
 AM_ELCFLAGS += --no-init-file --no-site-file
