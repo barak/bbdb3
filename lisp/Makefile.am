@@ -87,33 +87,36 @@ CLEANFILES = bbdb-site.el bbdb-pkg.el
 # warning that define-package is not defined).
 EXTRA_DIST += bbdb-site.el.in bbdb-pkg.el.in makefile-temp
 
-bbdb-loaddefs.el: $(dist_lisp_LISP)
+# The autoload machinery of Emacs was reorganized twice:
+# update-directory-autoloads (obsolete since Emacs 29) was superseded by
+# make-directory-autoloads (Emacs 28, obsolete since Emacs 29), which in
+# turn was superseded by loaddefs-generate (Emacs 29 and newer).
+# bbdb-genloaddefs.el hides these differences.
+EXTRA_DIST += bbdb-genloaddefs.el
+
+bbdb-loaddefs.el: $(dist_lisp_LISP) $(nodist_lisp_LISP) \
+		  $(srcdir)/bbdb-genloaddefs.el
 #	2011-12-11: We switched from bbdb-autoloads.el to bbdb-loaddefs.el.
 #	If the user still has an old bbdb-autoloads.el in the BBDB
 #	lisp directory (and keeps loading it from the emacs init file),
 #	we might get strange error messages that things fail.
 #	So we throw an error if these old files are found.
-	@if test -f bbdb-autoloads.el -o -f bbdb-autoloads.elc; then \
+	@if test -f bbdb-autoloads.el || test -f bbdb-autoloads.elc; then \
 	  (echo "*** ERROR: Old file(s) \`bbdb-autoloads.el(c)' found ***" ; \
 	  echo "*** Delete these files; do not load them from your init file ***") && \
 	  false ; \
 	fi
-	@echo "(provide 'bbdb-loaddefs)" > $@;
-	@echo "(if (and load-file-name (file-name-directory load-file-name))" >> $@;
-	@echo "    (add-to-list 'load-path (file-name-directory load-file-name)))" >> $@;
-	@echo "" >> $@;
-#	Generated autoload-file must have an absolute path,
-#	$srcdir can be relative.
+#	The generated autoload file must have an absolute name,
+#	$(srcdir) can be relative.
 #
-#       The equivalent command line with bash $(...) construct is:
-#       abs_target=$$($(CYGPATH_W) $(abs_builddir)/$@ | sed 's/\\/\\\\/g');
-#       See http://lists.nongnu.org/archive/html/bbdb-user/2018-02/msg00000.html
-	abs_target=`$(CYGPATH_W) $(abs_builddir)/$@ | sed 's/\\\\/\\\\\\\\/g'`; \
+#	The equivalent command line with the bash $(...) construct is:
+#	abs_target=$$($(CYGPATH_W) $(abs_builddir)/$@ | sed 's/\\/\\\\/g');
+#	See http://lists.nongnu.org/archive/html/bbdb-user/2018-02/msg00000.html
+	$(AM_V_GEN)abs_target=`$(CYGPATH_W) $(abs_builddir)/$@ | sed 's/\\\\/\\\\\\\\/g'`; \
+	abs_source=`$(CYGPATH_W) $(abs_srcdir) | sed 's/\\\\/\\\\\\\\/g'`; \
 	$(EMACS) --batch $(AM_ELCFLAGS) $(ELCFLAGS) \
-		--load autoload \
-		--eval '(setq generated-autoload-file "'"$$abs_target"'")' \
-		--eval '(setq make-backup-files nil)' \
-		--funcall batch-update-autoloads $(srcdir)
+		--load $(srcdir)/bbdb-genloaddefs.el \
+		--eval '(bbdb-genloaddefs "'"$$abs_source"'" "'"$$abs_target"'")'
 
 # Generate bbdb-site.el here as pkgdatadir is only known at "make" time.
 # We protect the autoconf variables in the sed regular expressions

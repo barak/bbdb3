@@ -93,28 +93,22 @@ vm:	bbdb-vm.elc bbdb-vm-aux.elc
 wl:	bbdb-wl.elc
 notmuch:	bbdb-notmuch.elc
 
-bbdb-loaddefs.el: $(SRCS)
+bbdb-loaddefs.el: $(SRCS) bbdb-genloaddefs.el
 #	2011-12-11: We switched from bbdb-autoloads.el to bbdb-loaddefs.el.
 #	If the user still has an old bbdb-autoloads.el in the BBDB
 #	lisp directory (and keeps loading it from the emacs init file),
 #	we might get strange error messages that things fail.
 #	So we throw an error if these old files are found.
-	@if test -f bbdb-autoloads.el -o -f bbdb-autoloads.elc; then \
+	@if test -f bbdb-autoloads.el || test -f bbdb-autoloads.elc; then \
 	  (echo "*** ERROR: Old file(s) \`bbdb-autoloads.el(c)' found ***" ; \
 	  echo "*** Delete these files; do not load them from your init file ***") && \
 	  false ; \
 	fi
-	-$(RM) $@;
-	@echo "(provide 'bbdb-loaddefs)" > $@;
-	@echo "(if (and load-file-name (file-name-directory load-file-name))" >> $@;
-	@echo "    (add-to-list 'load-path (file-name-directory load-file-name)))" >> $@;
-	@echo "" >> $@;
-#	Generated autoload-file must have an absolute path,
+	-$(RM) $@
+#	The generated autoload file must have an absolute name,
 #	$(srcdir) can be relative.
-	$(emacs) --load autoload \
-		--eval '(setq generated-autoload-file "'`pwd`/$@'")' \
-		--eval '(setq make-backup-files nil)' \
-		--funcall batch-update-autoloads `pwd`
+	$(emacs) --load ./bbdb-genloaddefs.el \
+		--eval '(bbdb-genloaddefs "'"`pwd`"'" "'"`pwd`/$@"'")'
 
 .el.elc:
 	$(emacs_compile) $<
