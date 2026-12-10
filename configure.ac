@@ -34,12 +34,24 @@ AC_CONFIG_AUX_DIR([build-aux])
 AM_INIT_AUTOMAKE([1.13 -Wall gnu info-in-builddir])
 
 # Process options
-AC_MSG_CHECKING([enable_docs])
+AC_MSG_CHECKING([whether to build the Info manual])
 AC_ARG_ENABLE([docs],
-       [AS_HELP_STRING([--enable-docs],[build and install LaTeX-format documentation (default=yes)])],,
+       [AS_HELP_STRING([--disable-docs],
+          [do not build or install the Info manual (default: build it)])],,
        [enable_docs=yes])
 AC_MSG_RESULT([$enable_docs])
-AM_CONDITIONAL([DOCS], [test x${enable_docs} = xyes])
+AM_CONDITIONAL([DOCS], [test "x${enable_docs}" = xyes])
+
+# Building the PDF manual needs a working TeX installation, which is a
+# much heavier requirement than makeinfo.  So it is opt-in.
+AC_MSG_CHECKING([whether to build the PDF manual])
+AC_ARG_ENABLE([pdf],
+       [AS_HELP_STRING([--enable-pdf],
+          [also build and install the PDF manual (needs TeX)])],,
+       [enable_pdf=no])
+AS_IF([test "x${enable_docs}" != xyes], [enable_pdf=no])
+AC_MSG_RESULT([$enable_pdf])
+AM_CONDITIONAL([PDF], [test "x${enable_pdf}" = xyes])
 
 # Checks for programs.
 AC_PROG_INSTALL
@@ -70,3 +82,18 @@ AC_CONFIG_FILES([Makefile
                  tex/Makefile])
 
 AC_OUTPUT
+
+AC_MSG_NOTICE([
+
+  BBDB $PACKAGE_VERSION is configured:
+
+    Emacs:             $EMACS ($emacs_version)
+    Lisp directory:    $lispdir
+    TeX style files:   \${datarootdir}/$PACKAGE
+    Info manual:       $enable_docs
+    PDF manual:        $enable_pdf
+    VM support:        ${VMDIR:-no}
+    Mu4e support:      ${MU4EDIR:-no}
+    Wanderlust support:${WLDIR:-no}
+    Notmuch support:   ${NOTMUCHDIR:-no}
+])

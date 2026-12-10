@@ -21,6 +21,7 @@
 info_TEXINFOS = bbdb.texi
 bbdb_TEXINFOS = doclicense.texi gpl.texi
 
+if PDF
 doc_DATA = bbdb.pdf
-
-bbdb.info bbdb.pdf: $(bbdb_TEXINFOS)
+all-local: bbdb.pdf
+endif
