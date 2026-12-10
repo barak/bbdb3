@@ -3,11 +3,10 @@
 #export DH_VERBOSE=1
 
 %:
-	dh $@
+	dh $@ --without single-binary
 
 override_dh_auto_configure:
 	dh_auto_configure -- \
-		--disable-docs \
 		--without-vm-dir \
 		--docdir='$${datarootdir}/doc/bbdb3' \
 		--with-lispdir='$${datadir}/emacs/site-lisp/bbdb3'
@@ -18,11 +17,3 @@ override_dh_auto_build:
 override_dh_auto_install:
 	dh_auto_install -- pkgdatadir='$${datarootdir}/bbdb3'
 
-execute_after_dh_auto_install:
-	@echo "Deleting compiled elisp from installation tree, as compilation"
-	@echo "is done at install time by the emacsen infrastructure."
-	find debian/bbdb3 -name '*.elc' -print -delete
-	@echo "dh_installchangelog installs this later with standard name"
-	-rm --verbose debian/bbdb3/usr/share/doc/bbdb3/ChangeLog
-	@echo "copy of GPLv3 is not needed due to pointer in .../copyright"
-	-rm --verbose debian/bbdb3/usr/share/doc/bbdb3/COPYING

@@ -47,9 +47,6 @@ FILES=$(echo *.el)
 cd ${ELCDIR}
 ln -sf ${ELRELDIR}/*.el .
 
-# do not compile bbdb-pkg.el
-FILES="$(echo "$FILES" | sed 's:bbdb-pkg[.]el::')"
-
 # do not compile bbdb-site.el
 FILES="$(echo "$FILES" | sed 's:bbdb-site[.]el::')"
 

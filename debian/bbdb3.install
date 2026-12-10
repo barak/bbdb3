@@ -1,1 +1,14 @@
-lisp/*.el /usr/share/emacs/site-lisp/bbdb3
+usr/share/emacs/site-lisp/bbdb3/*.el
+usr/share/bbdb3
+usr/share/info
+usr/share/doc/bbdb3/AUTHORS
+usr/share/doc/bbdb3/NEWS
+usr/share/doc/bbdb3/README
+usr/share/doc/bbdb3/TODO
+# Interfaces to MUAs that configure was not told about, so "make install"
+# leaves them out.  emacsen-install compiles them only where the MUA exists.
+lisp/bbdb-vm.el usr/share/emacs/site-lisp/bbdb3
+lisp/bbdb-vm-aux.el usr/share/emacs/site-lisp/bbdb3
+lisp/bbdb-mu4e.el usr/share/emacs/site-lisp/bbdb3
+lisp/bbdb-wl.el usr/share/emacs/site-lisp/bbdb3
+lisp/bbdb-notmuch.el usr/share/emacs/site-lisp/bbdb3
