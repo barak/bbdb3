@@ -11,9 +11,10 @@
 Makefile
 Makefile.in
 /autom4te.cache/
-/config.*
+/build-aux/
+/config.log
+/config.status
 /configure
+/configure~
 /aclocal.m4
-/install-sh
 /INSTALL
-/missing

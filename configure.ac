@@ -26,7 +26,9 @@ AC_PREREQ([2.69])
 AC_INIT([bbdb],[3.2.2d],[bbdb-user@nongnu.org],[],
         [https://savannah.nongnu.org/projects/bbdb/])
 AC_CONFIG_SRCDIR([lisp/bbdb.el])
-AC_CONFIG_MACRO_DIR([m4])
+AC_CONFIG_MACRO_DIRS([m4])
+AC_CONFIG_AUX_DIR([build-aux])
+
 # We need GNU Automake 1.13 for AM_ELCFLAGS.
 AM_INIT_AUTOMAKE([1.13 -Wall gnu])
 

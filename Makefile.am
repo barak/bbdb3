@@ -18,6 +18,8 @@
 # You should have received a copy of the GNU General Public License
 # along with BBDB.  If not, see <https://www.gnu.org/licenses/>.
 
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = lisp tex
 
 if DOCS
