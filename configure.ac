@@ -30,8 +30,6 @@ AC_CONFIG_MACRO_DIR([m4])
 # We need GNU Automake 1.13 for AM_ELCFLAGS.
 AM_INIT_AUTOMAKE([1.13 -Wall gnu])
 
-AC_PACKAGE_DATE
-
 # Process options
 AC_MSG_CHECKING([enable_docs])
 AC_ARG_ENABLE([docs],

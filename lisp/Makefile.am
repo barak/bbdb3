@@ -107,7 +107,7 @@ bbdb-loaddefs.el: $(dist_lisp_LISP)
 # Generate bbdb-site.el here as pkgdatadir is only known at "make" time.
 # We protect the autoconf variables in the sed regular expressions
 # so as not to substitute them when processing Makefile.am.
-# Warning: the sed expressions will break if PACKAGE_VERSION, PACKAGE_DATE,
+# Warning: the sed expressions will break if PACKAGE_VERSION
 # or pkgdatadir contain '='.
 
 bbdb-site.el: $(top_builddir)/config.status bbdb-site.el.in
