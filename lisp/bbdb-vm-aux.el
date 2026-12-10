@@ -230,7 +230,10 @@ and as the label to apply to the message.
 If an element is a cons pair (VALUE . LABEL), VALUE is the xfield value
 to search for and LABEL is the label to apply."
   :group 'bbdb-mua-vm
-  :type 'list)
+  :type '(repeat (choice (string :tag "Value and label")
+                         (cons :tag "Value and label separately"
+                               (string :tag "Value")
+                               (string :tag "Label")))))
 
 (defcustom bbdb/vm-auto-add-label-field bbdb-mail-alias-field
   "Xfields used by `bbdb/vm-auto-add-label' to automatically label messages.
@@ -238,7 +241,8 @@ This is either a single BBDB xfield or a list of xfields that
 `bbdb/vm-auto-add-label' uses to check for labels to apply to a message.
 Defaults to `bbdb-mail-alias-field' which defaults to `mail-alias'."
   :group 'bbdb-mua-vm
-  :type '(choice symbol list))
+  :type '(choice (symbol :tag "Single xfield")
+                 (repeat :tag "List of xfields" symbol)))
 
 ;;;###autoload
 (defun bbdb/vm-auto-add-label (record)
