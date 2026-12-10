@@ -27,9 +27,7 @@
 (require 'bbdb-com)
 (require 'bbdb-mua)
 (require 'mh-e)
-(if (fboundp 'mh-version)
-    (require 'mh-comp))              ; For mh-e 4.x
-(require 'advice)
+(require 'mh-comp)                      ; mh-send and friends live here
 
 ;; A simplified `mail-fetch-field'.  We could use instead (like rmail):
 ;; (mail-header (intern-soft (downcase header)) (mail-header-extract))
@@ -51,33 +49,46 @@ Returns the empty string if HEADER is not in the message."
              (buffer-substring-no-properties start (point)))))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Use BBDB for interactive spec of MH-E commands
+;; Use BBDB for interactive spec of MH-E commands.
+;;
+;; These pieces of advice do not change what the MH-E commands do; they
+;; only change how the commands read their arguments interactively, by
+;; offering BBDB completion for the recipients.  An advice with its own
+;; interactive form supersedes that of the function it advises.
 
-(defadvice mh-send (before mh-bbdb-send act)
+(defun bbdb-mhe--send-advice (orig &rest args)
+  "Read the recipients of `mh-send' with BBDB completion.
+ORIG is the advised command, ARGS are its arguments."
   (interactive
    (list (bbdb-completing-read-mails "To: ")
          (bbdb-completing-read-mails "Cc: ")
-         (read-string "Subject: "))))
+         (read-string "Subject: ")))
+  (apply orig args))
 
-(defadvice mh-send-other-window (before mh-bbdb-send-other act)
-  (interactive
-   (list (bbdb-completing-read-mails "To: ")
-         (bbdb-completing-read-mails "Cc: ")
-         (read-string "Subject: "))))
-
-(defadvice mh-forward (before mh-bbdb-forward act)
+(defun bbdb-mhe--forward-advice (orig &rest args)
+  "Read the recipients of `mh-forward' with BBDB completion.
+ORIG is the advised command, ARGS are its arguments."
   (interactive
    (list (bbdb-completing-read-mails "To: ")
          (bbdb-completing-read-mails "Cc: ")
          (if current-prefix-arg
              (mh-read-seq-default "Forward" t)
-           (mh-get-msg-num t)))))
+           (mh-get-msg-num t))))
+  (apply orig args))
 
-(defadvice mh-redistribute (before mh-bbdb-redist act)
+(defun bbdb-mhe--redistribute-advice (orig &rest args)
+  "Read the recipients of `mh-redistribute' with BBDB completion.
+ORIG is the advised command, ARGS are its arguments."
   (interactive
    (list (bbdb-completing-read-mails "Redist-To: ")
          (bbdb-completing-read-mails "Redist-Cc: ")
-         (mh-get-msg-num t))))
+         (mh-get-msg-num t)))
+  (apply orig args))
+
+(advice-add 'mh-send :around #'bbdb-mhe--send-advice)
+(advice-add 'mh-send-other-window :around #'bbdb-mhe--send-advice)
+(advice-add 'mh-forward :around #'bbdb-mhe--forward-advice)
+(advice-add 'mh-redistribute :around #'bbdb-mhe--redistribute-advice)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
