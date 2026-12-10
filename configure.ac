@@ -43,7 +43,11 @@ AM_CONDITIONAL([DOCS], [test x${enable_docs} = xyes])
 
 # Checks for programs.
 AC_PROG_INSTALL
+AC_PROG_MKDIR_P
 AC_PROG_SED
+# Used by the "elpa" target to build the info "dir" file.
+AC_PATH_PROG([INSTALL_INFO], [install-info], [install-info],
+             [$PATH$PATH_SEPARATOR/usr/sbin$PATH_SEPARATOR/sbin])
 
 # Search for Emacs.  AM_PATH_LISPDIR sets EMACS and lispdir.
 AM_PATH_LISPDIR

@@ -8,6 +8,8 @@
 /doc/bbdb.t2p/
 /doc/texinfo.tex
 /doc/dir
+/bbdb-*.tar
+/bbdb-*.tar.gz
 Makefile
 Makefile.in
 /autom4te.cache/
