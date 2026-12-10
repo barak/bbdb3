@@ -4,26 +4,26 @@
 
 # Author: Roland Winkler <winkler@gnu.org>
 #  	  Christian Egli <christian.egli@sbs.ch>
-# 
+#
 # This file is part of the Insidious Big Brother Database (aka BBDB),
-# 
+#
 # BBDB is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
-# 
+#
 # BBDB is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
-# 
+#
 # You should have received a copy of the GNU General Public License
 # along with BBDB.  If not, see <https://www.gnu.org/licenses/>.
 
 # --batch implies --no-init-file, yet let's be explicit about what we want
 AM_ELCFLAGS += --no-init-file --no-site-file
 
-dist_lisp_LISP = 				\
+dist_lisp_LISP =				\
 	bbdb.el					\
 	bbdb-anniv.el				\
 	bbdb-com.el				\

@@ -2,7 +2,7 @@
 
 # Copyright (C) 2000-2001 Didier Verna <didier@xemacs.org>
 # Copyright (C) 2011-2023 Roland Winkler <winkler@gnu.org>
-# 
+#
 # Author:        Didier Verna <didier@xemacs.org>
 # Maintainer:    Roland Winkler <winkler@gnu.org>
 #
@@ -10,15 +10,15 @@
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
-# 
+#
 # BBDB is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
-# 
+#
 # You should have received a copy of the GNU General Public License
 # along with BBDB.  If not, see <https://www.gnu.org/licenses/>.
-# 
+#
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.69])
