@@ -23,7 +23,7 @@
 
 AC_PREREQ([2.69])
 
-AC_INIT([bbdb],[3.2.2d],[bbdb-user@nongnu.org],[],
+AC_INIT([bbdb],[3.3.0],[bbdb-user@nongnu.org],[],
         [https://savannah.nongnu.org/projects/bbdb/])
 AC_CONFIG_SRCDIR([lisp/bbdb.el])
 AC_CONFIG_MACRO_DIRS([m4])

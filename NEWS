@@ -1,9 +1,32 @@
 BBDB NEWS -- history of user-visible changes.
 
-Copyright (C) 2013-2022 Free Software Foundation, Inc.
+Copyright (C) 2013-2025 Free Software Foundation, Inc.
 See the end of the file for license conditions.
 
 This file is about changes in BBDB version 3.
+
+* BBDB 3.2.2d
+** BBDB 3.2.2d requires GNU Emacs 25.1 or newer.
+Support for GNU Emacs 24 has been discontinued.  The compatibility code
+for Emacs 23 and 24 has been removed from the lisp sources.
+
+** The info manual has been rewritten.
+It is no longer a stub.  It now documents installation, the BBDB buffer
+and its key bindings, editing and searching records, sending mail, the
+interfaces to the mail user agents, the utilities, upgrading from
+BBDB 2, and the programming interface.  Material that used to live only
+in README has been merged into it.
+
+** Support for the notmuch mua.
+See bbdb-notmuch.el and the configure option --with-notmuch-dir.
+
+** Build changes
+*** Building in a separate directory (VPATH build) now works.
+*** The generated bbdb-loaddefs.el no longer depends on the autoload
+    machinery of a particular Emacs version.
+*** --enable-docs now refers to the info manual.  Building the PDF
+    manual, which needs a TeX installation, is opt-in via --enable-pdf.
+*** The autotools auxiliary files now live in the build-aux directory.
 
 * BBDB 3.2.2b
 ** Bug fix
