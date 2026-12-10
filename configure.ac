@@ -48,7 +48,7 @@ AM_PATH_LISPDIR
 AS_IF([test "x$EMACS" = xno], [AC_MSG_ERROR([cannot find Emacs])])
 EMACS_VERSION_CHECK([25.1])
 
-# Checks for libraries.
+# Checks for the mail user agents that do not come with GNU Emacs.
 EMACS_VM
 EMACS_MU4E
 EMACS_WL
