@@ -1,20 +1,20 @@
 # Cheap BBDB makefile  -*- Makefile -*-
 # Copyright (C) 2010-2023 Roland Winkler <winkler@gnu.org>
-# 
+#
 # This file is part of the Insidious Big Brother Database (aka BBDB),
-# 
+#
 # BBDB is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
-# 
+#
 # BBDB is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
-# 
+#
 # You should have received a copy of the GNU General Public License
-# along with BBDB.  If not, see <http://www.gnu.org/licenses/>.
+# along with BBDB.  If not, see <https://www.gnu.org/licenses/>.
 
 ### Commentary:
 
@@ -25,17 +25,26 @@
 # This file may also come handy for BBDB developers as it knows
 # about the proper dependencies of the elisp files, so that it keeps
 # the *.elc files consistently up to date.
+#
+# Usage, from within the lisp directory:
+#
+#	make --makefile=./makefile-temp
+#	make --makefile=./makefile-temp lispdir=~/.emacs.d/bbdb install-el
+#
+# Support for the mail user agents that are not part of GNU Emacs is
+# built by naming their lisp directories, for example
+#
+#	make --makefile=./makefile-temp VMDIR=/usr/share/emacs/site-lisp/vm vm
 
 srcdir = .
 prefix = /usr/local
-lispdir = $(DESTDIR)/usr/local/share/emacs/site-lisp/bbdb
+lispdir = $(DESTDIR)$(prefix)/share/emacs/site-lisp/bbdb
 
-INSTALL = /usr/bin/install -c
-INSTALL_DATA = ${INSTALL} -m 644
+INSTALL = install -c
+INSTALL_DATA = $(INSTALL) -m 644
 
-RM   = /bin/rm -f
-LN_S = /bin/ln -s
-CP   = /bin/cp
+RM   = rm -f
+CP   = cp
 
 EMACS = emacs
 
@@ -68,14 +77,14 @@ WL = -eval '(unless (string= "$(WLDIR)" "") (push "$(WLDIR)" load-path))'
 NOTMUCHDIR =
 NOTMUCH = -eval '(unless (string= "$(NOTMUCHDIR)" "") (push "$(NOTMUCHDIR)" load-path))'
 
-.SUFFIXES: .elc .el .tar .Z .gz .uu
+.SUFFIXES: .elc .el
 
 SRCS =	bbdb.el bbdb-site.el bbdb-com.el bbdb-tex.el bbdb-anniv.el \
 	bbdb-migrate.el bbdb-snarf.el \
 	bbdb-mua.el bbdb-message.el bbdb-rmail.el \
 	bbdb-gnus.el bbdb-gnus-aux.el bbdb-mhe.el bbdb-mu4e.el \
 	bbdb-vm.el bbdb-vm-aux.el bbdb-pgp.el \
-	bbdb-sc.el bbdb-wl.el \
+	bbdb-sc.el bbdb-wl.el bbdb-notmuch.el \
 	bbdb-ispell.el bbdb-pkg.el
 
 # ELC =	$(patsubst %.el,%.elc,$(SRCS)) # GNU Make
@@ -83,7 +92,7 @@ ELC =	bbdb.elc bbdb-site.elc bbdb-com.elc bbdb-tex.elc bbdb-anniv.elc \
 	bbdb-migrate.elc bbdb-snarf.elc \
 	bbdb-mua.elc bbdb-message.elc bbdb-rmail.elc \
 	bbdb-gnus.elc bbdb-gnus-aux.elc bbdb-mhe.elc bbdb-pgp.elc bbdb-sc.elc \
-	bbdb-ispell.elc bbdb-wl.elc # bbdb-pkg.elc
+	bbdb-ispell.elc # bbdb-pkg.elc
 
 all: bbdb
 
@@ -93,28 +102,25 @@ vm:	bbdb-vm.elc bbdb-vm-aux.elc
 wl:	bbdb-wl.elc
 notmuch:	bbdb-notmuch.elc
 
-bbdb-loaddefs.el: $(SRCS)
+.PHONY: all bbdb mu4e vm wl notmuch install-el install-elc uninstall \
+	clean distclean maintainer-clean extraclean tags
+
+bbdb-loaddefs.el: $(SRCS) bbdb-genloaddefs.el
 #	2011-12-11: We switched from bbdb-autoloads.el to bbdb-loaddefs.el.
 #	If the user still has an old bbdb-autoloads.el in the BBDB
 #	lisp directory (and keeps loading it from the emacs init file),
 #	we might get strange error messages that things fail.
 #	So we throw an error if these old files are found.
-	@if test -f bbdb-autoloads.el -o -f bbdb-autoloads.elc; then \
+	@if test -f bbdb-autoloads.el || test -f bbdb-autoloads.elc; then \
 	  (echo "*** ERROR: Old file(s) \`bbdb-autoloads.el(c)' found ***" ; \
 	  echo "*** Delete these files; do not load them from your init file ***") && \
 	  false ; \
 	fi
-	-$(RM) $@;
-	@echo "(provide 'bbdb-loaddefs)" > $@;
-	@echo "(if (and load-file-name (file-name-directory load-file-name))" >> $@;
-	@echo "    (add-to-list 'load-path (file-name-directory load-file-name)))" >> $@;
-	@echo "" >> $@;
-#	Generated autoload-file must have an absolute path,
+	-$(RM) $@
+#	The generated autoload file must have an absolute name,
 #	$(srcdir) can be relative.
-	$(emacs) --load autoload \
-		--eval '(setq generated-autoload-file "'`pwd`/$@'")' \
-		--eval '(setq make-backup-files nil)' \
-		--funcall batch-update-autoloads `pwd`
+	$(emacs) --load ./bbdb-genloaddefs.el \
+		--eval '(bbdb-genloaddefs "'"`pwd`"'" "'"`pwd`/$@"'")'
 
 .el.elc:
 	$(emacs_compile) $<
@@ -149,7 +155,7 @@ bbdb-mhe.elc: bbdb-mhe.el bbdb-mua.elc
 bbdb-mu4e.elc: bbdb-mu4e.el bbdb-mua.elc
 	$(emacs) $(MU4E) --funcall batch-byte-compile $(@:.elc=.el)
 bbdb-wl.elc: bbdb-wl.el bbdb-mua.elc
-	$(emacs_compile) $(@:.elc=.el)
+	$(emacs) $(WL) --funcall batch-byte-compile $(@:.elc=.el)
 bbdb-notmuch.elc: bbdb-notmuch.el bbdb-mua.elc
 	$(emacs) $(NOTMUCH) --funcall batch-byte-compile $(@:.elc=.el)
 bbdb-vm.elc: bbdb-vm.el bbdb-mua.elc
@@ -176,7 +182,7 @@ install-el: all
 	    el=`basename $$elc c`; \
 	    if test -f "$(srcdir)/$$el"; then \
 	        echo "Install $$el in $(lispdir)/"; \
-	        $(INSTALL_DATA) "${srcdir}/$$el" "$(lispdir)/"; \
+	        $(INSTALL_DATA) "$(srcdir)/$$el" "$(lispdir)/"; \
 	    fi; \
         done;
 	for el in bbdb-loaddefs.el; do \
@@ -206,11 +212,11 @@ clean:
 distclean: clean
 
 maintainer-clean: distclean
-	-$(RM) bbdb-loaddefs.el  # Generated file
-	-$(RM) Makefile
+	-$(RM) bbdb-loaddefs.el bbdb-site.el bbdb-pkg.el  # Generated files
 
 extraclean: maintainer-clean
 	-$(RM) *~ \#*
 
+tags: TAGS
 TAGS: $(SRCS)
 	etags $(SRCS)

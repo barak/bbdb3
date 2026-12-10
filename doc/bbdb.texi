@@ -1,19 +1,26 @@
 \input texinfo   @c -*-texinfo-*-
 @c %**start of header
 @setfilename bbdb.info
+@include version.texi
 @settitle Insidious Big Brother Database (BBDB) User Manual
+@documentencoding UTF-8
+@syncodeindex fn cp
+@syncodeindex vr cp
+@syncodeindex ky cp
 @c %**end of header
 
 @copying
-This file documents the Insidious Big Brother Database (BBDB)
+This manual documents the Insidious Big Brother Database (BBDB),
+version @value{VERSION}.
 
-Copyright (C) 2011-2017 Free Software Foundation, Inc.
+Copyright @copyright{} 2011--2025 Free Software Foundation, Inc.
 
 @quotation
 Permission is granted to copy, distribute and/or modify this document
 under the terms of the GNU Free Documentation License, Version 1.3
 or any later version published by the Free Software Foundation;
 with the Invariant Section being ``GNU GENERAL PUBLIC LICENSE,''
+no Front-Cover Texts, and no Back-Cover Texts.
 A copy of the license is included in the section entitled
 ``GNU Free Documentation License.''
 @end quotation
@@ -25,66 +32,2115 @@ A copy of the license is included in the section entitled
 @end direntry
 
 @titlepage
-@title Insidious Big Brother Database (BBDB) User Manual
+@title Insidious Big Brother Database
+@subtitle An address book for GNU Emacs
+@subtitle for BBDB version @value{VERSION}
 @page
 @vskip 0pt plus 1filll
 @insertcopying
 @end titlepage
 
-@c Output the table of the contents at the beginning.
 @contents
 
 @ifnottex
-@node Top, First Chapter, (dir), (dir)
-@top BBDB User Manual
+@node Top
+@top BBDB
 
 @insertcopying
 @end ifnottex
 
 @menu
-* First Chapter::               The first chapter is the only chapter
-                         in this sample.
+* Introduction::                What BBDB is and what it is not.
+* Installation::                Getting BBDB onto your system.
+* The BBDB Buffer::             Looking at records.
+* Editing Records::             Creating, changing and deleting records.
+* Searching::                   Finding records again.
+* Sending Mail::                Composing mail, completion and aliases.
+* Mail User Agents::            Using BBDB while reading mail and news.
+* Utilities::                   Anniversaries, printing, snarfing and more.
+* Customization::               An overview of the customization groups.
+* Upgrading::                   Coming from BBDB 2.
+* Programming::                 Writing your own BBDB extensions.
+* Bugs::                        Reporting problems.
 
 Appendices
-* Copying::                     The GNU General Public License gives you permission
-                         to redistribute GNU Emacs on certain terms;
-                         it also explains that there is no warranty.
+* Copying::                     The GNU General Public License.
 * GNU Free Documentation License::  The license for this documentation.
 * Index::                       Complete index.
 
+@detailmenu
+ --- The Detailed Node Listing ---
 
+Installation
 
+* Installing from ELPA::        The easy way.
+* Building from Source::        Using configure and make.
+* Building without Autotools::  When you have no autoconf.
+* Activating BBDB::             What to put in your init file.
 
+The BBDB Buffer
+
+* Records and Fields::          The BBDB data model.
+* Display Layouts::             How much of a record is shown.
+* BBDB Mode::                   Key bindings in the @file{*BBDB*} buffer.
+
+Editing Records
+
+* Creating Records::            Adding new people.
+* Changing Fields::             Inserting, editing and deleting fields.
+* Removing and Merging::        Deleting and merging records.
+* Sorting Fields::              Putting the fields of a record in order.
+* Field Syntax::                Names, phone numbers, addresses.
+
+Sending Mail
+
+* Composing Mail::              Mail to the records you are looking at.
+* Mail Completion::             Completing addresses as you type.
+* Mail Aliases::                Short names for people and groups.
+
+Mail User Agents
+
+* Supported MUAs::              Which mail readers BBDB knows about.
+* Interactive MUA Commands::    Updating BBDB on request.
+* Automatic Updating::          Updating BBDB behind the scenes.
+* Selecting Messages::          Accepting and ignoring messages.
+* Automatic Annotations::       Adding notes from message headers.
+* Summary Buffers::             Marking and unifying summary lines.
+* Gnus::                        Scoring and splitting with Gnus.
+* VM::                          Folders and labels with VM.
+* Supercite::                   Attribution strings from BBDB.
+
+Utilities
+
+* Anniversaries::               Birthdays in the Emacs diary.
+* Printing::                    Typesetting BBDB with @TeX{}.
+* Snarfing::                    Turning free-form text into records.
+* Ispell::                      Feeding names to your personal dictionary.
+* PGP::                         Signing and encrypting per recipient.
+* Dialing::                     Calling the phone numbers in a record.
+* URLs::                        Browsing the web addresses of a record.
+
+Programming
+
+* Record Accessors::            Reading and writing fields.
+* Changing Records Safely::     The recommended sequence of calls.
+* Hooks::                       Where to hang your own code.
+
+@end detailmenu
 @end menu
 
-@node First Chapter, Copying, Top, Top
-@chapter First Chapter
+@node Introduction
+@chapter Introduction
 
-@cindex chapter, first
+@cindex introduction
+@cindex what is BBDB
+BBDB, the Insidious Big Brother Database, is an address book for GNU
+Emacs.  It stores names, email addresses, postal addresses, phone
+numbers and arbitrary further information about the people and
+organizations you correspond with, and it makes that information
+available to the rest of Emacs.
 
-This is the first chapter.
-@cindex index entry, another
+Two things distinguish BBDB from a stand-alone address book.
 
-Here is a numbered list.
+@itemize @bullet
+@item
+@cindex mail user agent
+@cindex MUA
+It is integrated with the mail and news readers you already use.  While
+you read a message, BBDB can show you what it knows about the sender,
+and it can record what the message tells it about the sender.  While you
+compose a message, BBDB completes the addresses you type.
+@xref{Mail User Agents}.
+
+@item
+@cindex database file
+Its database is a plain text file of Lisp forms, by default
+@file{~/.emacs.d/bbdb} (@pxref{Activating BBDB}).  Nothing about it is
+opaque: you can read it, put it under version control, and manipulate
+it from your own Lisp code (@pxref{Programming}).
+@end itemize
+
+@cindex BBDB, name of
+The name is a joke of long standing, from a time when a program that
+remembered who your correspondents were seemed alarming.  BBDB sends
+nothing anywhere; it only ever writes to the file you tell it to use.
+
+@cindex aggressiveness of BBDB
+By default BBDB is deliberately unobtrusive.  It will not create,
+change or annotate a record unless you ask it to.  Most of what follows
+describes how to make it do more, and nearly all of that behavior is
+controlled by user options you can set with @kbd{M-x customize-group
+@key{RET} bbdb @key{RET}}.  @xref{Customization}.
+
+@node Installation
+@chapter Installation
+
+@menu
+* Installing from ELPA::        The easy way.
+* Building from Source::        Using configure and make.
+* Building without Autotools::  When you have no autoconf.
+* Activating BBDB::             What to put in your init file.
+@end menu
+
+@cindex requirements
+@cindex Emacs version required
+BBDB @value{VERSION} requires GNU Emacs 25.1 or newer.
+
+@node Installing from ELPA
+@section Installing from GNU ELPA
+
+@cindex ELPA
+@cindex package-install
+BBDB is distributed through GNU ELPA.  This is the simplest way to
+install it, and it needs no build tools at all:
+
+@example
+M-x package-install @key{RET} bbdb @key{RET}
+@end example
+
+@noindent
+See @uref{https://elpa.gnu.org/packages/bbdb.html}.  A package
+installed this way is activated automatically; you can skip ahead to
+@ref{Activating BBDB} for the optional parts.
+
+@node Building from Source
+@section Building from source
+
+@cindex source code
+@cindex git repository
+@cindex Savannah
+The development sources live at Savannah:
+
+@example
+git clone https://git.savannah.nongnu.org/git/bbdb.git
+@end example
+
+@noindent
+See also @uref{https://savannah.nongnu.org/projects/bbdb/}.
+
+@subsection Generating @command{configure}
+
+@cindex autogen.sh
+@cindex autoconf
+@cindex automake
+The git repository does not contain the @command{configure} script.
+If you build from git rather than from a release tarball, generate it
+first:
+
+@example
+./autogen.sh
+@end example
+
+@noindent
+This runs @command{autoreconf} and needs GNU Autoconf 2.69 or newer and
+GNU Automake 1.13 or newer.  Tarball users can skip this step.
+
+@subsection Configuring
+
+@cindex configure script
+@cindex out-of-tree build
+Run @command{configure} to inspect your system and generate the
+makefiles.  Building in a separate directory is supported:
+
+@example
+mkdir build && cd build
+../configure
+@end example
+
+Besides the usual options such as @option{--prefix}, @command{configure}
+understands the following.  Use @samp{configure --help} for the full
+list.
+
+@table @option
+@item --with-lispdir=@var{dir}
+@cindex lispdir
+Install the Lisp files in @var{dir}.  The default is the
+@file{site-lisp} directory of your Emacs installation.
+
+@item --with-vm-dir=@var{dir}
+@itemx --with-mu4e-dir=@var{dir}
+@itemx --with-wl-dir=@var{dir}
+@itemx --with-notmuch-dir=@var{dir}
+@cindex VM, building support for
+@cindex Mu4e, building support for
+@cindex Wanderlust, building support for
+@cindex Notmuch, building support for
+Build support for VM, Mu4e, Wanderlust or Notmuch respectively, looking
+for that package's Lisp files in @var{dir}.  These mail readers are not
+part of GNU Emacs, so BBDB can only be compiled against them if you say
+where they are.  Without the option, the corresponding BBDB interface
+is neither built nor installed.
+
+@item --disable-docs
+Do not build or install this manual.
+
+@item --enable-pdf
+Also build and install a PDF version of this manual.  This needs a
+working @TeX{} installation, which is why it is not the default.
+@end table
+
+@subsection Building and installing
+
+@example
+make
+make install
+@end example
+
+@noindent
+@cindex bbdb-tex-path
+@code{make install} puts the Lisp files in the lisp directory, this
+manual in the @command{info} directory, and the @TeX{} style files from
+the @file{tex} subdirectory in @file{@var{datadir}/bbdb}, which
+defaults to @file{/usr/local/share/bbdb}.  The @TeX{} files are used
+only by BBDB (@pxref{Printing}) and need not be known to your @TeX{}
+installation; the user option @code{bbdb-tex-path} tells BBDB where
+they are.
+
+Installing is not required in order to run BBDB.  You can equally well
+build in place and point Emacs at the @file{lisp} subdirectory.
+
+@cindex ELPA tarball, building
+The @code{make elpa} target packages the build into a tarball suitable
+for @code{package-install-file}.
+
+@node Building without Autotools
+@section Building without autotools
+
+@cindex makefile-temp
+If you want to compile the development sources but have no autotools
+installed, there is a hand-written fallback makefile.  From the
+@file{lisp} subdirectory:
+
+@example
+make --makefile=./makefile-temp
+@end example
+
+@noindent
+It knows the dependencies among the Lisp files, so it is also
+convenient during development.  Support for the mail readers that are
+not part of Emacs is selected by naming their Lisp directories, and the
+installation directory by setting @code{lispdir}:
+
+@example
+make --makefile=./makefile-temp VMDIR=/usr/share/emacs/site-lisp/vm vm
+make --makefile=./makefile-temp lispdir=~/.emacs.d/bbdb install-el
+@end example
+
+@noindent
+This makefile is a convenience, not a supported build system; it is not
+meant to be foolproof.
+
+@node Activating BBDB
+@section Activating BBDB
+
+@cindex init file
+@cindex bbdb-loaddefs.el
+@vindex load-path
+If you installed BBDB from ELPA, it is already on your @code{load-path}
+and its autoloads are already in place.  Otherwise, if the BBDB Lisp
+files are in @file{/path/to/bbdb/lisp}, put this in your init file:
+
+@lisp
+(require 'bbdb-loaddefs "/path/to/bbdb/lisp/bbdb-loaddefs.el")
+@end lisp
+
+@noindent
+Loading @file{bbdb-loaddefs.el} adds its own directory to
+@code{load-path} and defines the autoloads for every BBDB command, so
+this single line is all that is needed to make BBDB known to Emacs.
+
+@findex bbdb-initialize
+@cindex insinuating BBDB
+Nothing so far has connected BBDB to your mail reader.  To do that,
+call @code{bbdb-initialize} with the packages you want:
+
+@lisp
+(bbdb-initialize 'gnus 'message)
+@end lisp
+
+@deffn Command bbdb-initialize &rest muas
+Initialize BBDB for @var{muas}, which may include the following
+symbols.
+
+@table @code
+@item gnus
+The Gnus mail and news reader.
+@item mh-e
+The MH-E mail reader.
+@item mu4e
+The Mu4e mail reader.
+@item notmuch
+The Notmuch mail reader.
+@item rmail
+The Rmail mail reader.
+@item vm
+The VM mail reader.
+@item wl
+The Wanderlust mail reader.
+@item mail
+Mail mode, that is, @kbd{M-x mail}.
+@item message
+Message mode, the composition mode that goes with Gnus.
+@item anniv
+Anniversaries in the Emacs diary.  @xref{Anniversaries}.
+@item sc
+Supercite.  This is not the whole story; see @file{bbdb-sc.el} and
+@ref{Supercite}.
+@item pgp
+Add @code{bbdb-pgp} to @code{message-send-hook} and
+@code{mail-send-hook}.  @xref{PGP}.
+@end table
+
+This sets up BBDB's @emph{interactive} MUA commands.  Automatic
+updating is a separate opt-in; see @code{bbdb-mua-auto-update-init}
+(@pxref{Automatic Updating}), which is deliberately a separate function
+so that you can enable it for some MUAs only.
+@end deffn
+
+@defvr {User Option} bbdb-file
+The file BBDB stores its records in.  The default is
+@file{~/.emacs.d/bbdb}.
+@end defvr
+
+@defvr {User Option} bbdb-file-remote
+A second file to which @code{bbdb-file} is copied when it is saved, for
+instance a file on a remote host reachable through Tramp.
+@code{bbdb-file-remote-save-always} controls whether this happens
+without asking.
+@end defvr
+
+@defvr {User Option} bbdb-read-only
+If non-@code{nil}, BBDB never modifies @code{bbdb-file}.
+@end defvr
+
+@defvr Hook bbdb-initialize-hook
+Normal hook run at the end of @code{bbdb-initialize}.
+@end defvr
+
+@node The BBDB Buffer
+@chapter The BBDB buffer
+
+@cindex *BBDB* buffer
+BBDB displays records in a buffer called @file{*BBDB*}, in BBDB mode.
+The buffer is read-only in the ordinary sense: you do not edit the text
+in it directly.  Instead, single-key commands act on the record or the
+field at point, and BBDB redraws the buffer.
+
+@menu
+* Records and Fields::          The BBDB data model.
+* Display Layouts::             How much of a record is shown.
+* BBDB Mode::                   Key bindings in the @file{*BBDB*} buffer.
+@end menu
+
+@node Records and Fields
+@section Records and fields
+
+@cindex record
+@cindex field
+A BBDB @dfn{record} describes one person or one organization.  It is
+made up of @dfn{fields}:
+
+@table @code
+@item firstname
+@itemx lastname
+@cindex name field
+The name.  Together they form the @code{name} field, which BBDB can
+present either first name first or last name first.
+
+@item affix
+@cindex affix
+Affixes such as @samp{Dr.@:} or @samp{Jr.}
+
+@item aka
+@cindex aka
+@cindex alternate names
+Alternate names, so that a search or an incoming message under a
+different spelling still finds this record.
+
+@item organization
+@cindex organization field
+One or more organizations the record belongs to.
+
+@item mail
+@cindex mail field
+@cindex email address
+The email addresses.  The first one is the @dfn{primary} address, the
+one BBDB uses by default when composing mail.
+
+@item phone
+@cindex phone field
+Phone numbers, each with a label such as @samp{home} or @samp{work}.
+@xref{Field Syntax}.
+
+@item address
+@cindex address field
+@cindex postal address
+Postal addresses, each with a label and made up of street lines, city,
+state, postcode and country.
+
+@item xfields
+@cindex xfield
+@cindex notes field
+@dfn{Extension fields}: arbitrary further information, stored as an
+alist of labels and values.  The @code{notes} xfield is the default one
+(@pxref{Automatic Annotations}), but you may invent any label you like;
+@code{url}, @code{birthday} and @code{mail-alias} are xfields that
+other parts of BBDB look at.
+
+@item uuid
+@cindex uuid
+A unique identifier, useful when synchronizing with other address
+books.
+
+@item creation-date
+@itemx timestamp
+@cindex creation date
+@cindex timestamp
+When the record was created and when it was last changed.  BBDB
+maintains these itself; @code{bbdb-time-stamp-format} controls their
+format.
+@end table
+
+@node Display Layouts
+@section Display layouts
+
+@cindex layout
+@cindex display layout
+How much of a record you see is governed by a @dfn{layout}.  BBDB
+defines four:
+
+@table @code
+@item one-line
+Just enough to identify the record, one record per line.
+@item multi-line
+The usual layout: several lines per record, omitting empty fields.
+@item pop-up-multi-line
+Used for the windows BBDB pops up while you read mail.
+@item full-multi-line
+Every field, including the ones BBDB normally hides.
+@end table
+
+@defvr {User Option} bbdb-layout
+The layout used by the @file{*BBDB*} buffer.  Default
+@code{multi-line}.
+@end defvr
+
+@defvr {User Option} bbdb-pop-up-layout
+The layout used for pop-up BBDB buffers.  Default
+@code{pop-up-multi-line}.
+@end defvr
+
+@defvr {User Option} bbdb-layout-alist
+Describes each layout.  An element is @code{(@var{layout-name}
+@var{option-alist})}, where @var{option-alist} may contain:
+
+@table @code
+@item (toggle . @var{bool})
+Whether @code{bbdb-toggle-records-layout} cycles through this layout.
+@item (order . @var{field-list})
+The order in which fields are shown; @code{t} stands for ``all
+remaining fields''.
+@item (omit . @var{field-list})
+Xfields not to display, or @code{t} to display only those named by
+@code{order}.
+@item (name-end . @var{integer})
+For one-line layouts, the column at which the name ends.  Default 40.
+@item (indentation . @var{integer})
+For multi-line layouts, the indentation of field values.  Default 21.
+@item (primary . @var{bool})
+For multi-line layouts, whether to show only the primary mail address.
+@item (display-p . @var{function})
+Called with no arguments to decide whether to display the record at
+all.
+@end table
+
+If you add a layout @var{foo}, you may define a function
+@code{bbdb-display-record-layout-@var{foo}} to render it; otherwise the
+multi-line renderer is used.
+@end defvr
+
+@defvr {User Option} bbdb-pop-up-window-size
+@defvrx {User Option} bbdb-horiz-pop-up-window-size
+The size of the window BBDB pops up, for vertical and horizontal splits
+respectively.
+@end defvr
+
+@defvr {User Option} bbdb-dedicated-window
+If non-@code{nil}, make the @file{*BBDB*} window a dedicated window.
+@end defvr
+
+@defvr {User Option} bbdb-wrap-column
+Column at which to wrap long field values in multi-line layouts, or
+@code{nil} not to wrap.
+@end defvr
+
+@defvr {User Option} bbdb-image
+If non-@code{nil}, display an image with each record.  BBDB looks for
+it in @code{bbdb-image-path} using @code{bbdb-image-suffixes}.
+@end defvr
+
+@defvr {User Option} bbdb-silent
+If non-@code{nil}, BBDB suppresses all of its informational messages
+and queries.
+@end defvr
+
+@node BBDB Mode
+@section BBDB mode
+
+@cindex key bindings
+@cindex BBDB mode
+BBDB mode is derived from @code{special-mode}, so @kbd{q} buries the
+buffer and @kbd{@key{SPC}} and @kbd{@key{DEL}} scroll.  The BBDB
+bindings are:
+
+@multitable @columnfractions .18 .82
+@headitem Key @tab Command
+@item @kbd{*} @tab @code{bbdb-do-all-records}
+@item @kbd{+} @tab @code{bbdb-append-display}
+@item @kbd{!} @tab @code{bbdb-search-invert}
+@item @kbd{a} @tab @code{bbdb-add-mail-alias}
+@item @kbd{A} @tab @code{bbdb-mail-aliases}
+@item @kbd{b} @tab @code{bbdb}
+@item @kbd{c} @tab @code{bbdb-create}
+@item @kbd{e} @tab @code{bbdb-edit-field}
+@item @kbd{;} @tab @code{bbdb-edit-foo}
+@item @kbd{i} @tab @code{bbdb-insert-field}
+@item @kbd{d}, @kbd{C-k} @tab @code{bbdb-delete-field-or-record}
+@item @kbd{n} @tab @code{bbdb-next-record}
+@item @kbd{p} @tab @code{bbdb-prev-record}
+@item @kbd{N}, @kbd{@key{TAB}} @tab @code{bbdb-next-field}
+@item @kbd{P}, @kbd{@key{DEL}} @tab @code{bbdb-prev-field}
+@item @kbd{s}, @kbd{C-x C-s} @tab @code{bbdb-save}
+@item @kbd{t} @tab @code{bbdb-toggle-records-layout}
+@item @kbd{T} @tab @code{bbdb-display-records-completely}
+@item @kbd{o} @tab @code{bbdb-omit-record}
+@item @kbd{m} @tab @code{bbdb-mail}
+@item @kbd{M} @tab @code{bbdb-mail-address}
+@item @kbd{M-d} @tab @code{bbdb-dial}
+@item @kbd{u} @tab @code{bbdb-browse-url}
+@item @kbd{C-x C-t} @tab @code{bbdb-transpose-fields}
+@item @kbd{C r} @tab @code{bbdb-copy-records-as-kill}
+@item @kbd{C f} @tab @code{bbdb-copy-fields-as-kill}
+@item @kbd{C-c C-t} @tab @code{bbdb-tex}
+@item @kbd{=} @tab @code{delete-other-windows}
+@item @kbd{h} @tab @code{bbdb-info}
+@item @kbd{?} @tab @code{bbdb-help}
+@item @kbd{/ 1} @tab @code{bbdb-display-records}
+@item @kbd{/ n} @tab @code{bbdb-search-name}
+@item @kbd{/ o} @tab @code{bbdb-search-organization}
+@item @kbd{/ p} @tab @code{bbdb-search-phone}
+@item @kbd{/ a} @tab @code{bbdb-search-address}
+@item @kbd{/ m} @tab @code{bbdb-search-mail}
+@item @kbd{/ x}, @kbd{/ N} @tab @code{bbdb-search-xfields}
+@item @kbd{/ c} @tab @code{bbdb-search-changed}
+@item @kbd{/ d} @tab @code{bbdb-search-duplicates}
+@item @kbd{C-x n w} @tab @code{bbdb-display-all-records}
+@item @kbd{C-x n d} @tab @code{bbdb-display-current-record}
+@end multitable
+
+@cindex BBDB prefix
+@cindex acting on all records
+@kindex *
+Several commands act on the record at point by default, but on
+@emph{all} displayed records if you first type @kbd{*}.  This is the
+@dfn{BBDB prefix}, and the command descriptions below refer to it.
+
+@deffn Command bbdb-do-all-records
+Toggle whether the next command acts on all records displayed in the
+@file{*BBDB*} buffer.
+@end deffn
+
+@deffn Command bbdb-toggle-records-layout
+Cycle the layout of the records the BBDB prefix selects.
+@end deffn
+
+@deffn Command bbdb-display-records-completely
+Show the selected records using the @code{full-multi-line} layout.
+@end deffn
+
+@deffn Command bbdb-omit-record
+Remove the record at point from the display.  The record itself is not
+touched.
+@end deffn
+
+@deffn Command bbdb-copy-records-as-kill
+Copy the selected records, as displayed, to the kill ring.
+@end deffn
+
+@deffn Command bbdb-copy-fields-as-kill records field &optional num
+Copy the values of @var{field} at point to the kill ring.  If
+@var{field} is an address or phone with a label, copy only values with
+the same label.  With a numeric prefix @var{num}, copy only the
+@var{num}th value.
+@end deffn
+
+@deffn Command bbdb-info
+Read this manual.
+@end deffn
+
+@deffn Command bbdb-help
+Show a one-line summary of the BBDB mode key bindings.
+@end deffn
+
+@defvr Hook bbdb-mode-hook
+Normal hook run when the @file{*BBDB*} buffer is created.
+@end defvr
+
+@defvr Hook bbdb-display-hook
+Hook run after the @file{*BBDB*} buffer has been filled in.
+@end defvr
+
+@node Editing Records
+@chapter Editing records
+
+@menu
+* Creating Records::            Adding new people.
+* Changing Fields::             Inserting, editing and deleting fields.
+* Removing and Merging::        Deleting and merging records.
+* Sorting Fields::              Putting the fields of a record in order.
+* Field Syntax::                Names, phone numbers, addresses.
+@end menu
+
+@cindex saving the database
+@cindex read-only database
+Changes are made in memory and written to @code{bbdb-file} when you
+save.  @kbd{s} in the @file{*BBDB*} buffer saves; so does exiting Emacs
+in the usual way, since the BBDB buffer is an ordinary file buffer
+under the covers.
+
+@node Creating Records
+@section Creating records
+
+@deffn Command bbdb-create record
+@kindex c
+Add a new record, reading all the relevant information in the
+minibuffer.  Bound to @kbd{c}.
+@end deffn
+
+@deffn Function bbdb-create-internal &rest args
+The programmatic entry point for creating a record.  Use this rather
+than @code{bbdb-create} from Lisp.  @xref{Programming}.
+@end deffn
+
+@defvr Hook bbdb-create-hook
+Hook run with the new record as argument each time a record is created.
+@end defvr
+
+@defvr {User Option} bbdb-allow-duplicates
+When non-@code{nil}, BBDB permits records with duplicate names and mail
+addresses.  Leaving this @code{nil} is a useful safeguard; use
+@code{bbdb-search-duplicates} to find any that crept in.
+@end defvr
+
+@node Changing Fields
+@section Inserting, editing and deleting fields
+
+@deffn Command bbdb-insert-field record field value
+@kindex i
+Add a new @var{field} with @var{value} to @var{record}.  Interactively,
+read both, acting on the record at point.  Bound to @kbd{i}.
+@end deffn
+
+@deffn Command bbdb-edit-field record field &optional value flag ident
+@kindex e
+Edit the field at point.  Bound to @kbd{e}.
+@end deffn
+
+@deffn Command bbdb-edit-foo record field &optional nvalue
+@kindex ;
+Edit some field of @var{record} regardless of where point is.  Without
+a prefix argument the field is the @code{car} of the user option
+@code{bbdb-edit-foo}; with a prefix argument it is the @code{cdr}, and
+you select the field with completion.  Bound to @kbd{;}.
+@end deffn
+
+@defvr {User Option} bbdb-edit-foo
+A cons pair of fields for @code{bbdb-edit-foo}, the first used without
+a prefix argument and the second with one.
+@end defvr
+
+@deffn Command bbdb-delete-field-or-record records field &optional noprompt
+@kindex d
+Delete the field at point, or the whole record if point is on the name
+field.  Bound to @kbd{d} and @kbd{C-k}.  Obeys the BBDB prefix.
+@end deffn
+
+@deffn Command bbdb-transpose-fields &optional arg
+@kindex C-x C-t
+Exchange the field at point with the previous one, as
+@code{transpose-lines} does for lines.  This is how you promote a mail
+address or phone number to be the first, and hence the default, one.
+Bound to @kbd{C-x C-t}.
+@end deffn
+
+@defvr Hook bbdb-change-hook
+@defvrx Hook bbdb-after-change-hook
+Hooks run with the record as argument before and after a record is
+changed.
+@end defvr
+
+@node Removing and Merging
+@section Deleting and merging records
+
+@deffn Command bbdb-delete-records records &optional noprompt
+Delete @var{records} from the database.  Obeys the BBDB prefix.
+@end deffn
+
+@deffn Command bbdb-merge-records record1 record2
+Merge @var{record1} into @var{record2}, delete @var{record1} and return
+@var{record2}.  If both have names, BBDB asks which to keep; other
+fields are concatenated, ignoring duplicates.  Interactively
+@var{record1} is the record at point and @var{record2} is read in the
+minibuffer; with a prefix argument, @var{record2} defaults to the first
+record with the same name.
+@end deffn
+
+@defvr {User Option} bbdb-merge-records-function
+If non-@code{nil}, a function used for merging two records.
+@end defvr
+
+@deffn Command bbdb-fix-records records
+Repair records that have become inconsistent, for instance after being
+edited by hand or by buggy Lisp code.
+@end deffn
+
+@node Sorting Fields
+@section Sorting fields
+
+@deffn Command bbdb-sort-addresses records &optional update
+@deffnx Command bbdb-sort-phones records &optional update
+@deffnx Command bbdb-sort-xfields records &optional update
+Sort the addresses, phone numbers or xfields of @var{records}.
+Addresses and phones are sorted by label, using
+@code{bbdb-address-label-list} and @code{bbdb-phone-label-list};
+xfields are sorted according to @code{bbdb-xfields-sort-order}.
+@end deffn
+
+@node Field Syntax
+@section Field syntax
+
+@cindex separators
+@cindex multiple values in a field
+Several fields hold more than one value, and BBDB needs to know how to
+split what you type and how to join what it prints.
+
+@defvr {User Option} bbdb-separator-alist
+Alist of field separators.  Each element is @code{(@var{field}
+@var{split-re} @var{join})}.
+@end defvr
+
+@defvr {User Option} bbdb-default-separator
+The separator used for fields not listed in
+@code{bbdb-separator-alist}.  A list @code{(@var{split-re}
+@var{join})}.
+@end defvr
+
+@subsection Names
+
+@defvr {User Option} bbdb-lastname-prefixes
+@defvrx {User Option} bbdb-lastname-suffixes
+Lists of prefixes such as @samp{von} and suffixes such as @samp{Jr.}
+that BBDB recognizes when splitting a full name into a first and a last
+name.  The regexps @code{bbdb-lastname-re} and
+@code{bbdb-lastname-suffix-re} are derived from them.
+@end defvr
+
+@defvr {User Option} bbdb-name-format
+@defvrx {User Option} bbdb-read-name-format
+How names are formatted for display and how they are read.
+@end defvr
+
+@subsection Mail addresses
+
+@defvr {User Option} bbdb-default-domain
+A domain appended to a new mail address that contains no @samp{@@}.
+@end defvr
+
+@subsection Phone numbers
+
+@defvr {User Option} bbdb-phone-style
+The phone numbering plan BBDB assumes.  If @code{nanp} (the default),
+phone numbers are read and stored as North American Numbering Plan
+numbers, that is, as a vector of area code, exchange, number and
+extension.  If @code{nil}, a phone number is a single string, which is
+what you want outside North America.
+@end defvr
+
+@defvr {User Option} bbdb-default-area-code
+The area code assumed for a new phone number under
+@code{nanp}.
+@end defvr
+
+@defvr {User Option} bbdb-phone-label-list
+@defvrx {User Option} bbdb-address-label-list
+@defvrx {User Option} bbdb-default-label-list
+The labels offered for phone and address fields.
+@end defvr
+
+@subsection Postal addresses
+
+@defvr {User Option} bbdb-address-format-list
+Rules for editing and formatting addresses.  Different countries put
+the postcode in different places, and this is where you say so.
+@end defvr
+
+@defvr {User Option} bbdb-default-country
+The country used when you do not give one.
+@end defvr
+
+@defvr {User Option} bbdb-check-postcode
+If non-@code{nil}, require a postcode matching one of
+@code{bbdb-legal-postcodes}.
+@end defvr
+
+@node Searching
+@chapter Searching
+
+@cindex searching
+@cindex display, restricting
+The search commands replace the contents of the @file{*BBDB*} buffer
+with the records that match.  This makes them the normal way to
+navigate a large database: search for what you want, act on it, then
+search again.
+
+@deffn Command bbdb regexp &optional layout
+@kindex b
+Display all records matching @var{regexp} in the name, organization,
+address, phone, mail or xfields.  This is the general entry point;
+@kbd{M-x bbdb} is how most people first open the database.  Bound to
+@kbd{b}.
+@end deffn
+
+@deffn Command bbdb-search-name regexp &optional layout
+@deffnx Command bbdb-search-organization regexp &optional layout
+@deffnx Command bbdb-search-address regexp &optional layout
+@deffnx Command bbdb-search-mail regexp &optional layout
+@deffnx Command bbdb-search-phone regexp &optional layout
+@deffnx Command bbdb-search-xfields field regexp &optional layout
+Search one field only.
+@end deffn
+
+@deffn Command bbdb-search-changed &optional layout
+Display the records changed since the database was last saved.
+@end deffn
+
+@deffn Command bbdb-search-duplicates &optional fields layout
+Display records with duplicate names or mail addresses.
+@end deffn
+
+@deffn Command bbdb-display-all-records &optional layout
+@deffnx Command bbdb-display-current-record &optional layout
+Widen the display to all records, or narrow it to the record at point.
+Bound to @kbd{C-x n w} and @kbd{C-x n d}.
+@end deffn
+
+@deffn Command bbdb-append-display &optional arg
+@kindex +
+Toggle whether the next search @emph{adds} its results to the display
+instead of replacing it.  Bound to @kbd{+}.
+@end deffn
+
+@deffn Command bbdb-search-invert &optional arg
+@kindex !
+Toggle whether the next search returns the records that do @emph{not}
+match.  Bound to @kbd{!}.
+@end deffn
+
+@deffn Command bbdb-timestamp-older date &optional layout
+@deffnx Command bbdb-timestamp-newer date &optional layout
+@deffnx Command bbdb-creation-older date &optional layout
+@deffnx Command bbdb-creation-newer date &optional layout
+@deffnx Command bbdb-creation-no-change &optional layout
+Search on the @code{timestamp} and @code{creation-date} fields.
+@end deffn
+
+@defvr {User Option} bbdb-case-fold-search
+The value of @code{case-fold-search} used by BBDB.
+@end defvr
+
+For searching from Lisp, see @code{bbdb-search} in @ref{Programming}.
+
+@node Sending Mail
+@chapter Sending mail
+
+@menu
+* Composing Mail::              Mail to the records you are looking at.
+* Mail Completion::             Completing addresses as you type.
+* Mail Aliases::                Short names for people and groups.
+@end menu
+
+@node Composing Mail
+@section Composing mail
+
+@deffn Command bbdb-mail records &optional subject n verbose
+@kindex m
+Compose a message to @var{records}.  By default the first mail address
+of each record is used; with a numeric prefix @var{n}, the @var{n}th
+address; with @kbd{C-u}, all of them.  Obeys the BBDB prefix, so
+@kbd{* m} writes to everyone displayed.  Bound to @kbd{m}.
+@end deffn
+
+@deffn Command bbdb-mail-address records &optional n verbose
+@kindex M
+Copy a mail address of @var{records} to the kill ring rather than
+composing a message.  Bound to @kbd{M}.
+@end deffn
+
+@defvr {User Option} bbdb-mail-user-agent
+The mail user agent BBDB uses for composing, defaulting to
+@code{mail-user-agent}.
+@end defvr
+
+@defvr {User Option} bbdb-mail-name-format
+@defvrx {User Option} bbdb-mail-name
+How the name part of an address is formatted, and the xfield that may
+override it for a particular record.
+@end defvr
+
+@defvr {User Option} bbdb-mail-avoid-redundancy
+If non-@code{nil} and the record's name is already contained in the
+mail address, as in @samp{John.Doe@@example.org}, use the bare address.
+If @code{mail-only}, never include the name.
+@end defvr
+
+@deffn Function bbdb-dwim-mail record &optional mail
+Return the string BBDB would use as the mail address of @var{record},
+obeying the options above.
+@end deffn
+
+@node Mail Completion
+@section Mail address completion
+
+@deffn Command bbdb-complete-mail &optional beg cycle-completion-buffer
+@kindex M-;
+In a mail composition buffer, complete the name or address before
+point, up to the preceding colon, comma or @var{beg}.
+
+If what you typed matches a unique record, BBDB inserts an address
+formatted by @code{bbdb-dwim-mail}.  If it is a valid completion but
+matches several records, BBDB displays the completions.  If the
+completion is already done and
+@code{bbdb-complete-mail-allow-cycling} is non-@code{nil}, repeated
+invocations cycle through the record's other addresses.  With a prefix
+argument, display all the addresses available for cycling.
+@end deffn
+
+@defvr {User Option} bbdb-complete-mail
+If non-@code{nil}, MUA insinuation binds @kbd{M-;} to
+@code{bbdb-complete-mail} in composition buffers.
+@end defvr
+
+@defvr {User Option} bbdb-completion-list
+Which fields @code{bbdb-complete-mail} completes on.  A list of the
+symbols @code{fl-name}, @code{lf-name}, @code{organization},
+@code{aka}, @code{mail} and @code{primary}; @code{t} means all of them,
+@code{nil} means no completion.
+@end defvr
+
+@defvr {User Option} bbdb-completion-display-record
+If non-@code{nil}, display the record after a successful completion.
+@end defvr
+
+@defvr Hook bbdb-complete-mail-hook
+Hook run after a successful completion.
+@end defvr
+
+@node Mail Aliases
+@section Mail aliases
+
+@cindex alias
+@cindex mail-alias xfield
+A record whose @code{mail-alias} xfield contains @samp{fred} can be
+addressed as @samp{fred} in a composition buffer, using the ordinary
+Emacs mail alias machinery.  If several records share an alias, it
+expands to all of them, which is how you make a mailing list out of
+BBDB.
+
+@deffn Command bbdb-add-mail-alias records &optional alias delete
+@kindex a
+Add @var{alias} to @var{records}, or with a prefix argument remove it.
+Obeys the BBDB prefix.  Bound to @kbd{a}.
+@end deffn
+
+@deffn Command bbdb-mail-aliases &optional force-rebuilt noisy
+@kindex A
+Define the Emacs mail aliases for every record that has a
+@code{mail-alias} xfield.  Add this to @code{mail-setup-hook}.  The
+aliases are rebuilt only when the database has changed, unless
+@var{force-rebuilt} is non-@code{nil}.  Bound to @kbd{A}.
+@end deffn
+
+@defvr {User Option} bbdb-mail-alias-field
+The xfield holding the alias.  Default @code{mail-alias}.
+@end defvr
+
+@defvr {User Option} bbdb-mail-alias
+Which aliases are generated for a record.
+
+@table @code
+@item first
+One alias @samp{@var{alias}} expanding to the record's first mail
+address.
+@item star
+Additionally @samp{@var{alias}*}, expanding to all of them.
+@item all
+Additionally @samp{@var{alias}@var{n}} for the @var{n}th address.
+@end table
+@end defvr
+
+@node Mail User Agents
+@chapter Mail user agents
+
+@cindex MUA
+@cindex mail reader
+This is what BBDB is for.  While you read a message, BBDB can show you
+what it knows about the sender and the recipients; it can create or
+update their records; and it can annotate them with what the message
+says.
+
+@menu
+* Supported MUAs::              Which mail readers BBDB knows about.
+* Interactive MUA Commands::    Updating BBDB on request.
+* Automatic Updating::          Updating BBDB behind the scenes.
+* Selecting Messages::          Accepting and ignoring messages.
+* Automatic Annotations::       Adding notes from message headers.
+* Summary Buffers::             Marking and unifying summary lines.
+* Gnus::                        Scoring and splitting with Gnus.
+* VM::                          Folders and labels with VM.
+* Supercite::                   Attribution strings from BBDB.
+@end menu
+
+@node Supported MUAs
+@section Supported MUAs
+
+BBDB interfaces with Rmail, Gnus, VM, MH-E, Mu4e, Notmuch, Wanderlust,
+Message mode and Mail mode.  Rmail, Gnus, MH-E, Message and Mail come
+with Emacs; VM, Mu4e, Notmuch and Wanderlust do not, and support for
+them must be selected at build time (@pxref{Building from Source}).
+
+@cindex two ways to hook BBDB into a MUA
+There are two ways for BBDB to interface with a MUA, and they are
+independent of each other: interactive commands, enabled by
+@code{bbdb-initialize} (@pxref{Activating BBDB}), and a noninteractive
+hook function, enabled by @code{bbdb-mua-auto-update-init}.  You may
+use either, both, or neither.
+
+@deffn Function bbdb-mua
+For the current message, return the symbol identifying the MUA:
+@code{gnus}, @code{rmail}, @code{vm}, @code{mh}, @code{mu4e},
+@code{notmuch}, @code{wl}, @code{message} or @code{mail}.  This is
+useful for writing MUA-specific behavior of your own.
+@end deffn
+
+@node Interactive MUA Commands
+@section Interactive commands
+
+@cindex insinuation, interactive
+After @code{bbdb-initialize}, the following commands are available in
+your MUA's buffers.  In most MUAs @kbd{:} runs
+@code{bbdb-mua-display-sender} and @kbd{;} runs
+@code{bbdb-mua-edit-field-sender}.
+
+@deffn Command bbdb-mua-display-records &optional header-class action all
+@deffnx Command bbdb-mua-display-sender &optional action
+@deffnx Command bbdb-mua-display-recipients &optional action
+Display the BBDB records for the addresses in this message: for all
+address headers, for the sender only, or for the recipients only.
+@end deffn
+
+@deffn Command bbdb-mua-display-all-records &optional action
+@deffnx Command bbdb-mua-display-all-recipients &optional action
+As above, but consider every matching address rather than only the
+first.
+@end deffn
+
+@deffn Command bbdb-mua-annotate-sender annotation &optional replace field action
+@deffnx Command bbdb-mua-annotate-recipients annotation &optional replace field action
+Add @var{annotation} to the records of the sender or the recipients.
+@var{field} defaults to @code{bbdb-annotate-field}.
+@end deffn
+
+@deffn Command bbdb-mua-edit-field &optional field action header-class
+@deffnx Command bbdb-mua-edit-field-sender &optional field action
+@deffnx Command bbdb-mua-edit-field-recipients &optional field
+Edit @var{field}, which defaults to the user option
+@code{bbdb-mua-edit-field}, in the records of the sender or the
+recipients.
+@end deffn
+
+@cindex action, of a MUA command
+@anchor{Actions}
+Every one of these commands takes an @var{action} argument saying how
+far BBDB should go: whether to look only at existing records, or also
+to change or create them.  The allowed values, where @var{address} is
+an email address found in the message, are:
+
+@table @code
+@item nil
+Do nothing.
+@item search
+Search for existing records matching @var{address}.
+@item update
+Search for existing records matching @var{address}; update the name and
+mail fields if necessary.
+@item query
+Search for existing records matching @var{address}; ask before creating
+a record that does not exist.
+@item create
+@itemx t
+Search for existing records matching @var{address}; create a record if
+none exists.
+@item @var{function}
+Call @var{function} with no arguments; it should return one of the
+above.
+@item read
+Read the value interactively.  Only for interactive commands.
+@end table
+
+@defvr {User Option} bbdb-mua-interactive-action
+A cons pair @code{(@var{without-prefix} . @var{with-prefix})} of
+actions, used by the interactive commands above.  The @code{car}
+applies when the command is called without a prefix argument, the
+@code{cdr} when it is called with one (and the prefix is not needed for
+something else).
+
+The idea is that the @code{car} provides a cautious default such as
+@code{search} or @code{update}, while the @code{cdr} provides more
+aggressive behavior such as @code{create}, available on demand.
+@end defvr
+
+@defvr {User Option} bbdb-mua-edit-field
+The field edited by @code{bbdb-mua-edit-field} and friends.
+@end defvr
+
+@defvr {User Option} bbdb-annotate-field
+The field annotated by @code{bbdb-mua-annotate-sender} and friends.
+Default @code{notes}.
+@end defvr
+
+@node Automatic Updating
+@section Automatic updating
+
+@cindex automatic updating
+@findex bbdb-mua-auto-update-init
+To have BBDB notice messages without being asked, call
+@code{bbdb-mua-auto-update-init} in your init file with the MUAs you
+want.  It hooks the function @code{bbdb-mua-auto-update} into those
+MUAs.
+
+@deffn Function bbdb-mua-auto-update-init &rest muas
+Add @code{bbdb-mua-auto-update} to the hooks of @var{muas}.  A
+@var{mua} may also be a cons @code{(@var{mua} . @var{header-class})} to
+restrict updating to, say, outgoing messages only.
+@end deffn
+
+@deffn Function bbdb-mua-auto-update &optional header-class action
+Update BBDB from the current message.  Intended for use in MUA hooks,
+not as a command.
+@end deffn
+
+@defvr {User Option} bbdb-mua-auto-action
+How @code{bbdb-mua-auto-update} updates records.  Takes the same values
+as the interactive actions above, except @code{read} (@pxref{Actions}).
+Binding it to a function is often most useful here; see
+@code{bbdb-select-message} below.  The default is @code{nil}, that is,
+do nothing.
+@end defvr
+
+@defvr {User Option} bbdb-mua-pop-up
+If non-@code{nil}, display the matching records in a continuously
+updated BBDB window alongside the MUA windows, using
+@code{bbdb-pop-up-layout}.  If @code{nil}, BBDB updates silently.
+@end defvr
+
+@defvr {User Option} bbdb-message-headers
+Alist @code{(@var{class} @var{header}@dots{})} of the headers searched
+for addresses, grouped into classes such as @code{sender} and
+@code{recipients}.  The most important headers should come first: if
+@code{bbdb-message-all-addresses} is @code{nil}, only the first
+matching header of a class is used.
+@end defvr
+
+@defvr {User Option} bbdb-user-mail-address-re
+A regexp matching your own mail addresses, so that BBDB does not make a
+record for you.
+@end defvr
+
+@defvr {User Option} bbdb-add-name
+@defvrx {User Option} bbdb-add-aka
+@defvrx {User Option} bbdb-add-mails
+How to handle a name or mail address that a message reveals for an
+existing record: add it silently, ask, or ignore it.
+@end defvr
+
+@defvr {User Option} bbdb-new-mails-primary
+Whether a newly discovered mail address becomes the record's primary
+address.
+@end defvr
+
+@defvr {User Option} bbdb-ignore-redundant-mails
+How to handle an address that is redundant given one already known, for
+instance @samp{foo@@bar.baz.com} when @samp{foo@@baz.com} is on file.
+@end defvr
+
+@defvr {User Option} bbdb-message-ignore-mail-re
+@defvrx {User Option} bbdb-message-ignore-name-re
+Mail addresses and names matching these regexps are ignored entirely.
+@end defvr
+
+@defvr {User Option} bbdb-message-clean-mail-function
+@defvrx {User Option} bbdb-message-clean-name-function
+Functions of one argument used to tidy up an address or a name found in
+a message before BBDB stores it.
+@end defvr
+
+@defvr Hook bbdb-notice-mail-hook
+@defvrx Hook bbdb-notice-record-hook
+Hooks run each time a mail address, respectively a record, is noticed
+in a message.
+@end defvr
+
+@node Selecting Messages
+@section Accepting and ignoring messages
+
+@cindex accepting messages
+@cindex ignoring messages
+Rather than treating every message alike, you can have BBDB decide
+per message.  Bind @code{bbdb-mua-auto-action} to the function
+@code{bbdb-select-message}:
+
+@lisp
+(setq bbdb-mua-auto-action 'bbdb-select-message
+      bbdb-mua-action 'create
+      bbdb-accept-message-alist '(("To" . "my-project@@example.org")))
+@end lisp
+
+@deffn Function bbdb-select-message
+Return the value of @code{bbdb-mua-action} for messages that both match
+@code{bbdb-accept-message-alist} and do not match
+@code{bbdb-ignore-message-alist}, and @code{nil} otherwise.
+@end deffn
+
+@defvr {User Option} bbdb-accept-message-alist
+An alist @code{((@var{header-name} . @var{regexp})@dots{})} of messages
+to act on.  For example,
+
+@lisp
+(("From" . "@@.*\\.maximegalon\\.edu")
+ ("Subject" . "time travel"))
+@end lisp
+
+@noindent
+accepts only messages from Maximegalon University or about time travel.
+@code{t} accepts all messages, @code{nil} none.
+@end defvr
+
+@defvr {User Option} bbdb-ignore-message-alist
+The same, with the opposite effect.
+@end defvr
+
+@defvr {User Option} bbdb-mua-action
+The action returned by @code{bbdb-select-message} for a message it
+accepts.  Takes the same values as @code{bbdb-mua-auto-action}
+(@pxref{Actions}).
+@end defvr
+
+@node Automatic Annotations
+@section Automatic annotations
+
+@cindex auto notes
+@cindex annotating records automatically
+BBDB can add a note to a record based on the headers of the messages it
+sees.  This requires that @code{bbdb-auto-notes} be in
+@code{bbdb-notice-mail-hook} and that the record either exists already
+or is created by the action in force.
+
+@deffn Function bbdb-auto-notes record
+Annotate @var{record} according to @code{bbdb-auto-notes-rules}.
+@end deffn
+
+@defvr {User Option} bbdb-auto-notes-rules
+A list of rules of the form
+
+@example
+(@var{mua} @var{from-to} @var{header} @var{annotate} @dots{})
+(@var{from-to} @var{header} @var{annotate} @dots{})
+(@var{header} @var{annotate} @dots{})
+@end example
+
+@var{mua} is a MUA or a list of MUAs; if missing or @code{t}, the rule
+applies to all of them.  @var{from-to} is a list of headers or header
+classes as in @code{bbdb-message-headers}, restricting the rule to
+addresses found there; if missing or @code{t}, it applies to all.
+@var{header} is the message header whose value generates the
+annotation.  @var{annotate} may be
+
+@example
+(@var{regexp} . @var{string})
+(@var{regexp} @var{field} @var{string})
+(@var{regexp} @var{field} @var{string} @var{replace})
+@end example
+
+@var{regexp} must match the value of @var{header}.  @var{string} is the
+replacement for that match and becomes the annotation; it may contain
+the @samp{\&} and @samp{\@var{n}} specials of @code{replace-match}.  If
+@var{string} is an integer @var{n}, the @var{n}th matching
+subexpression is used; if it is a function, it is called with the
+header value and must return a string.  @var{field} defaults to
+@code{bbdb-default-xfield}.  If @var{replace} is non-@code{nil} the
+annotation replaces the field's contents, otherwise it is appended.
+
+For example,
+
+@lisp
+(("To" ("-vm@@" . "VM mailing list"))
+ ("Subject" ("sprocket" . "mail about sprockets")))
+@end lisp
+
+@noindent
+annotates the records of everyone who writes to you through the VM
+mailing list, and of everyone who writes to you about sprockets.
+@end defvr
+
+@defvr {User Option} bbdb-auto-notes-ignore-messages
+@defvrx {User Option} bbdb-auto-notes-ignore-headers
+Rules for messages and header values to skip.
+@end defvr
+
+@defvr {User Option} bbdb-default-xfield
+The xfield used when a rule does not name one.  Default @code{notes}.
+@end defvr
+
+@quotation Note
+For speed, @code{bbdb-auto-notes} uses an expanded form of the rules
+cached in @code{bbdb-auto-notes-rules-expanded}.  If you change
+@code{bbdb-auto-notes-rules} outside of Customize, set that variable to
+@code{nil} so the rules are re-expanded.
+@end quotation
+
+@node Summary Buffers
+@section Summary buffers
+
+@cindex summary buffer
+@cindex marking messages
+BBDB can improve the summary buffers of Gnus and VM, replacing the
+often unhelpful name in the From header with the name you have on file,
+and marking messages from people BBDB knows.  Both require the MUA to
+be insinuated and the summary format string to use the relevant format
+letter.
+
+@deffn Function bbdb-mua-summary-unify address
+Return a unified display string for @var{address} according to
+@code{bbdb-mua-summary-unification-list}, preceded by
+@code{bbdb-mua-summary-mark} if that is non-@code{nil}.
+@end deffn
+
+@deffn Function bbdb-mua-summary-mark address
+Return a mark for @var{address} if it matches a BBDB record, and
+@w{@code{" "}} otherwise.  The mark is the value of the xfield
+@code{bbdb-mua-summary-mark-field} if the record has it, and
+@code{bbdb-mua-summary-mark} otherwise.
+@end deffn
+
+@defvr {User Option} bbdb-mua-summary-unification-list
+The fields considered by @code{bbdb-mua-summary-unify}, in order; the
+first match wins.
+@end defvr
+
+@defvr {User Option} bbdb-mua-summary-unify-format-letter
+@defvrx {User Option} bbdb-mua-summary-mark-format-letter
+The format letters your MUA's summary format string must use.
+@end defvr
+
+@node Gnus
+@section Gnus
+
+@cindex Gnus
+Besides the common MUA interface, BBDB can drive two Gnus-specific
+mechanisms.  Both live in @file{bbdb-gnus-aux.el}.
+
+@subsection Scoring
+
+@cindex scoring, Gnus
+@deffn Function bbdb/gnus-score group
+A @code{gnus-score-find-score-files-function} that gives articles a
+score based on the sender's BBDB record.
+@end deffn
+
+@defvr {User Option} bbdb/gnus-score-field
+The xfield checked for a score to apply to the record's mail addresses.
+@end defvr
+
+@defvr {User Option} bbdb/gnus-score-default
+The score given to addresses whose record has no score xfield.
+@code{nil} means zero.
+@end defvr
+
+@subsection Splitting
+
+@cindex splitting, Gnus
+@deffn Function bbdb/gnus-split-method
+A @code{nnmail-split-methods} function that files incoming mail into
+groups named by the sender's BBDB record.
+@end deffn
+
+@defvr {User Option} bbdb/gnus-split-private-field
+The xfield naming the group for private mail from an address BBDB
+knows.
+@end defvr
+
+@defvr {User Option} bbdb/gnus-split-public-field
+The xfield naming the group for mail received through a mailing list.
+Its value is a group name, a space, and a regexp matched against the
+envelope sender to confirm that the mail really came from that list.
+@end defvr
+
+@defvr {User Option} bbdb/gnus-split-default-group
+Where to file messages for which BBDB names no group.
+@end defvr
+
+@defvr {User Option} bbdb/gnus-split-crosspost-default
+If non-@code{nil}, also file into @code{bbdb/gnus-split-default-group}
+messages for which BBDB could not identify a group for @emph{every}
+address.
+@end defvr
+
+@deffn Function bbdb/gnus-nnimap-folder-list-from-bbdb
+Return a list of nnimap folders derived from BBDB, for use with
+@code{nnimap-split-rule}.
+@end deffn
+
+@node VM
+@section VM
+
+@cindex VM
+@file{bbdb-vm-aux.el} lets BBDB drive VM's folder selection.
+
+@deffn Command bbdb/vm-auto-folder
+Add an entry to @code{vm-auto-folder-alist} for each record that has a
+@code{vm-folder} xfield, so that mail from that person is filed there.
+Add this function to @code{bbdb-before-save-hook} and to your
+@file{.vm}.
+@end deffn
+
+@deffn Command bbdb/vm-virtual-folder
+Build @code{vm-virtual-folder-alist} from the @code{vm-virtual} xfields
+of your records.
+@end deffn
+
+@deffn Function bbdb/vm-auto-add-label record
+Add a VM label to messages whose sender's record matches.  Add this to
+@code{bbdb-notice-record-hook}.  Such labels can then be used by
+@code{vm-mark-matching-messages} or to define virtual folders.
+@end deffn
+
+@defvr {User Option} bbdb/vm-auto-add-label-list
+@defvrx {User Option} bbdb/vm-auto-add-label-field
+The values to look for and the xfields to look in.
+@end defvr
+
+@deffn Function vm-summary-function-B m
+For VM message @var{m}, return the BBDB name of the sender, respecting
+@code{vm-summary-uninteresting-senders}.  Use @code{"%-17.17UB"}
+instead of @code{"%-17.17F"} in your VM summary format to get BBDB's
+idea of the sender's name.
+@end deffn
+
+@node Supercite
+@section Supercite
+
+@cindex Supercite
+@cindex attribution
+@file{bbdb-sc.el} lets Supercite take its attribution strings from
+BBDB, so that quoted text is attributed using the name you have on file
+rather than whatever the sender put in the From header.
+
+@deffn Function bbdb-sc-update-from
+Complement the @code{"from"} field of @code{sc-mail-info} with the
+sender's name from BBDB when the header contains only a bare address.
+@end deffn
+
+Call @code{(bbdb-initialize 'sc)} to get started, and see the
+commentary in @file{bbdb-sc.el} for the rest.
+
+@node Utilities
+@chapter Utilities
+
+@menu
+* Anniversaries::               Birthdays in the Emacs diary.
+* Printing::                    Typesetting BBDB with @TeX{}.
+* Snarfing::                    Turning free-form text into records.
+* Ispell::                      Feeding names to your personal dictionary.
+* PGP::                         Signing and encrypting per recipient.
+* Dialing::                     Calling the phone numbers in a record.
+* URLs::                        Browsing the web addresses of a record.
+@end menu
+
+@node Anniversaries
+@section Anniversaries
+
+@cindex anniversary
+@cindex birthday
+@cindex diary
+Store a date in an xfield and BBDB will put it in your Emacs diary.  A
+record with
+
+@example
+birthday: 1970/03/17 %n's %d%s birthday
+@end example
+
+@noindent
+produces a diary entry every 17 March.
+
+@deffn Function bbdb-anniv-diary-entries
+Add anniversaries from BBDB records to @code{diary-list-entries}.  This
+obeys @code{calendar-date-style} through @code{diary-date-forms}.
+Enable it with @code{(bbdb-initialize 'anniv)}, or by hand:
+
+@lisp
+(add-hook 'diary-list-entries-hook #'bbdb-anniv-diary-entries)
+@end lisp
+@end deffn
+
+@defvr {User Option} bbdb-anniv-alist
+Alist of @code{(@var{label} . @var{form})} rules for formatting
+anniversaries.  @var{label} is the xfield holding this kind of
+anniversary; @var{form} is a format string in which
+
+@table @samp
+@item %n
+is the name of the record,
+@item %d
+the number of years,
+@item %s
+the ordinal suffix for that number (@samp{st}, @samp{nd}, @samp{rd},
+@samp{th}), and
+@item %t
+the optional text following the date in the xfield.
+@end table
+
+If @var{form} is @code{nil}, the text following the date in the xfield
+is itself used as the format string.
+@end defvr
+
+@node Printing
+@section Printing with @TeX{}
+
+@cindex printing
+@cindex TeX
+@cindex LaTeX
+@cindex address book, printed
+BBDB can typeset your records as a printed address book.
+
+@deffn Command bbdb-tex records file rule
+@kindex C-c C-t
+Generate @var{file} for @LaTeX{}ing @var{records} according to
+@var{rule}, an element of @code{bbdb-tex-alist}.  Obeys the BBDB
+prefix, so @kbd{* C-c C-t} typesets everything on display.  Bound to
+@kbd{C-c C-t}.
+@end deffn
+
+@defvr {User Option} bbdb-tex-path
+The directories holding BBDB's @TeX{} style files, principally
+@file{bbdb.sty}.  Set by the build (@pxref{Building from Source}).  If
+@code{t}, assume the files are on the regular @TeX{} search path.
+@end defvr
+
+@defvr {User Option} bbdb-tex-file
+The default output file name.
+@end defvr
+
+@defvr {User Option} bbdb-tex-alist
+Alist of rules for passing BBDB to @LaTeX{}.  Each rule is
+@code{(@var{rule} @var{list}@dots{})}, where each @var{list} is one of:
+
+@table @code
+@item (demand @var{form})
+Typeset a record only if @var{form} evaluates non-@code{nil} for it.
+While @var{form} is evaluated, the symbols @code{name}, @code{affix},
+@code{organization}, @code{mail}, @code{phone}, @code{address} and
+@code{xfields} are bound to the record's values.
+
+@item (prolog @var{string})
+Insert @var{string} at the beginning of the output.  If it contains
+@samp{\usepackage@{foo@}} and a file @file{foo.sty} exists in
+@code{bbdb-tex-path}, the contents of that file are inlined instead,
+surrounded by @samp{\makeatletter} and @samp{\makeatother}.
+
+@item (record @var{elt}@dots{})
+How one record is typeset.  @code{name} expands to
+@samp{\name@{first@}@{last@}}; @code{affix}, @code{organization} and
+@code{aka} to @samp{\@var{elt}@{value@}}; the key of an xfield to
+@samp{\xfield@{@var{elt}@}@{value@}}; a string is inserted as is.
+@var{elt} may also be a loop @code{(@var{fld} @var{count}
+[@var{separator}] [@var{opt}@dots{}])} over the values of @var{fld},
+processing at most @var{count} of them (@code{t} for all).
+
+@item (separator @var{string})
+A format string used to typeset the new initial letter whenever the
+first letter of the sort key changes.
+
+@item (epilog @var{string})
+Inserted at the end of the output.
+@end table
+@end defvr
+
+@defvr {User Option} bbdb-tex-name
+An xfield holding the record's name already in @TeX{} form, for the
+cases where the automatic conversion is not what you want.
+@end defvr
+
+@defvr {User Option} bbdb-tex-replace-list
+Replacements for @TeX{}'s special characters.
+@end defvr
+
+@defvr {User Option} bbdb-tex-address-format-list
+Address formatting rules for @code{bbdb-tex}, the @TeX{} counterpart of
+@code{bbdb-address-format-list}.
+@end defvr
+
+@node Snarfing
+@section Snarfing
+
+@cindex snarfing
+@cindex signature, parsing
+@cindex vCard
+@dfn{Snarfing} is turning free-form text --- a signature block, a
+business card pasted into a buffer, a vCard --- into a BBDB record.
+
+@deffn Command bbdb-snarf string &optional rule no-display
+Snarf a record from @var{string}, interactively the region, using
+@var{rule}, which defaults to @code{bbdb-snarf-rule-default}.  The
+record is discarded if it ends up with neither a name nor a mail
+address.
+@end deffn
+
+@deffn Command bbdb-snarf-paragraph pos &optional rule
+@deffnx Command bbdb-snarf-yank &optional rule
+Snarf the paragraph at @var{pos}, or the most recent kill.
+@end deffn
+
+@deffn Command bbdb-snarf-vcard string &optional rule
+@deffnx Command bbdb-snarf-vcard-buffer &optional buffer rule
+Snarf one or more vCards.
+@end deffn
+
+@defvr {User Option} bbdb-snarf-rule-alist
+Alist of snarfing rules, each @code{(@var{key} @var{function}@dots{})}.
+Snarfing is cumulative: the text is copied to a temporary buffer, and
+each @var{function} is called with the record being built, with point
+at the beginning of that buffer.  A function populates the fields it
+recognizes and may delete the text it has consumed, so the order of
+the functions in a rule matters.  A rule usually ends with a sanity
+check such as @code{bbdb-snarf-sanity-check}, which may discard a
+record that came out empty.
+@end defvr
+
+@defvr {User Option} bbdb-snarf-rule-default
+The rule used when none is given.
+@end defvr
+
+@defvr {User Option} bbdb-snarf-name-regexp
+@defvrx {User Option} bbdb-snarf-mail-regexp
+@defvrx {User Option} bbdb-snarf-phone-nanp-regexp
+@defvrx {User Option} bbdb-snarf-phone-eu-regexp
+@defvrx {User Option} bbdb-snarf-postcode-us-regexp
+@defvrx {User Option} bbdb-snarf-postcode-eu-regexp
+@defvrx {User Option} bbdb-snarf-url-regexp
+The regexps that recognize each kind of item.
+@end defvr
+
+@quotation Note
+The vCard code is still experimental and may change in later versions
+of BBDB.  See @file{bbdb-snarf.el}.
+@end quotation
+
+@node Ispell
+@section Personal ispell dictionaries
+
+@cindex ispell
+@cindex spelling
+Proper names are exactly the words your spell checker does not know.
+
+@deffn Command bbdb-ispell-export
+Export the names in BBDB to your personal ispell dictionaries.
+@end deffn
+
+@defvr {User Option} bbdb-ispell-dictionary-list
+The personal dictionaries to write to.
+@end defvr
+
+@defvr {User Option} bbdb-ispell-field-list
+The record fields to take words from.
+@end defvr
+
+@defvr {User Option} bbdb-ispell-min-word-length
+@defvrx {User Option} bbdb-ispell-ignore-re
+Words shorter than this, or matching this regexp, are skipped.
+@end defvr
+
+@node PGP
+@section PGP
+
+@cindex PGP
+@cindex encryption
+@cindex signing
+BBDB can decide per recipient whether to sign or encrypt a message,
+based on an xfield in the recipient's record.
+
+@deffn Command bbdb-pgp
+Add PGP MML tags to the message according to the recipients' records.
+For all recipients in @code{bbdb-pgp-headers}, take the action in
+@code{bbdb-pgp-field} of their records; if these propose several
+actions, use the one that comes first in
+@code{bbdb-pgp-ranked-actions}; if they propose none, use
+@code{bbdb-pgp-default}.  Works in both Mail mode and Message mode.
+@end deffn
+
+@defvr {User Option} bbdb-pgp-field
+The xfield holding the PGP action.
+@end defvr
+
+@defvr {User Option} bbdb-pgp-default
+The action for recipients not in BBDB.
+@end defvr
+
+@defvr {User Option} bbdb-pgp-ranked-actions
+The actions in order of precedence.
+@end defvr
+
+@defvr {User Option} bbdb-pgp-method
+@defvrx {User Option} bbdb-pgp-method-alist
+The method actually used for signing and encrypting.
+@end defvr
+
+@code{(bbdb-initialize 'pgp)} adds @code{bbdb-pgp} to
+@code{message-send-hook} and @code{mail-send-hook}.
+
+@quotation Warning
+See @ref{Signing and encryption,,,message,Message Manual} for why you
+may not want to rely on a hook that runs just before the message goes
+out.  Calling @kbd{M-x bbdb-pgp} yourself and then @code{mml-preview}
+lets you check the result first.
+@end quotation
+
+@node Dialing
+@section Dialing
+
+@cindex dialing
+@cindex telephone
+
+@deffn Command bbdb-dial phone force-area-code
+@kindex M-d
+Dial the number at point, or the record's first number if point is at
+the start of a record.  With prefix @var{force-area-code}, do not apply
+the local-prefix rules.  The extension is never dialed.  Bound to
+@kbd{M-d}.
+@end deffn
+
+@defvr {User Option} bbdb-dial-function
+If non-@code{nil}, the function used to dial.  Otherwise BBDB dials
+through the modem on your serial line, which is of largely historical
+interest.
+@end defvr
+
+@defvr {User Option} bbdb-dial-local-prefix-alist
+@defvrx {User Option} bbdb-dial-local-prefix
+@defvrx {User Option} bbdb-dial-long-distance-prefix
+Rules for stripping local prefixes and for the digits to dial for an
+outside or a long-distance line.
+@end defvr
+
+@node URLs
+@section URLs
+
+@cindex URL
+@cindex browsing
+
+@deffn Command bbdb-browse-url records &optional which
+@kindex u
+Browse the URLs stored in the @code{url} xfield of @var{records}.
+Prefix @var{which} selects which URL, counting from zero.  Obeys the
+BBDB prefix.  Bound to @kbd{u}.
+@end deffn
+
+@deffn Command bbdb-grab-url record url
+Store @var{url} in @var{record}.  Interactively, grab the URL at point.
+@end deffn
+
+@node Customization
+@chapter Customization
+
+@cindex customization
+@cindex customization groups
+Every user option mentioned in this manual can be set with
+@code{customize}.  The top-level group is @code{bbdb}:
+
+@example
+M-x customize-group @key{RET} bbdb @key{RET}
+@end example
+
+@noindent
+Its subgroups are:
+
+@table @code
+@item bbdb
+The database itself: which file, when to save, the top-level hooks.
+@item bbdb-record-display
+How records are displayed.  @xref{Display Layouts}.
+@item bbdb-record-edit
+How records are edited and what BBDB accepts as a name, a phone number
+or an address.  @xref{Field Syntax}.
+@item bbdb-sendmail
+Composing mail, completion and aliases.  @xref{Sending Mail}.
+@item bbdb-mua
+The interface with mail user agents.  @xref{Mail User Agents}.
+@item bbdb-mua-gnus
+@itemx bbdb-mua-gnus-scoring
+@itemx bbdb-mua-gnus-splitting
+@itemx bbdb-mua-vm
+@itemx bbdb-mua-message
+MUA-specific options.
+@item bbdb-utilities
+@itemx bbdb-utilities-dialing
+@itemx bbdb-utilities-tex
+@itemx bbdb-utilities-anniv
+@itemx bbdb-utilities-ispell
+@itemx bbdb-utilities-snarf
+@itemx bbdb-utilities-vcard
+@itemx bbdb-utilities-pgp
+@itemx bbdb-utilities-sc
+The utilities.  @xref{Utilities}.
+@item bbdb-faces
+The faces BBDB uses.
+@end table
+
+@cindex defaults, philosophy of
+The defaults are chosen to make BBDB as unaggressive as possible.  In
+particular, BBDB does nothing automatically until you set
+@code{bbdb-mua-auto-action} and call @code{bbdb-mua-auto-update-init}.
+
+@node Upgrading
+@chapter Upgrading from BBDB 2
+
+@cindex upgrading
+@cindex BBDB 2
+@cindex migration
+@cindex database format
+The format of the database file changed between BBDB 2 and BBDB 3.
+Migration happens automatically when BBDB 3 first reads an old file.
+
+@quotation Warning
+Make a copy of your old database file first, in case something
+unexpected happens or you want to go back.
+@end quotation
+
+@deffn Function bbdb-migrate records old
+Migrate @var{records} from file format @var{old} to the current one.
+Called for you when an old file is read.
+@end deffn
+
+@cindex variables, obsolete
+Many variables, functions and commands were renamed in BBDB 3, so you
+will have to review your customizations.
+
+@deffn Command bbdb-undocumented-variables &optional name-regexp message
+List the variables in your session whose names look like BBDB
+variables but which BBDB 3 does not define.  This is a good way to find
+the stale settings left in your init file by BBDB 2.
+@end deffn
+
+The user options for the core of BBDB 3 are all defined near the
+beginning of @file{bbdb.el}; the extensions define theirs at the top of
+their own files.  The Emacs Wiki page
+@uref{https://www.emacswiki.org/emacs/UpgradeBBDB} may also help.
+
+Two renamings are worth calling out, because they date from after
+BBDB 3.1 and so catch people who upgraded early:
+
+@multitable @columnfractions .45 .45
+@headitem Old name @tab New name
+@item @code{bbdb-mua-update-interactive-p} @tab @code{bbdb-mua-interactive-action}
+@item @code{bbdb-mua-auto-update-p} @tab @code{bbdb-mua-auto-action}
+@item @code{bbdb-update-records-p} @tab @code{bbdb-mua-action}
+@end multitable
+
+@cindex bbdb/MUA-update-records-p
+The MUA-specific variables @code{bbdb/@var{mua}-update-records-p} of
+BBDB 2 were removed in BBDB 3.2, as they collided with the general
+options above.  If you want MUA-specific behavior, write a function
+that dispatches on @code{bbdb-mua} (@pxref{Supported MUAs}) and use it
+as the action.
+
+@node Programming
+@chapter Programming with BBDB
+
+@menu
+* Record Accessors::            Reading and writing fields.
+* Changing Records Safely::     The recommended sequence of calls.
+* Hooks::                       Where to hang your own code.
+@end menu
+
+@node Record Accessors
+@section Record accessors
+
+@cindex accessors
+@cindex record structure
+A record is a vector, but do not rely on that.  Use the accessors.
+
+@deffn Function bbdb-records
+Return the list of all BBDB records, reading and parsing the database
+first if necessary.  This also notices whether the file on disk has
+changed.
+@end deffn
+
+@deffn Function bbdb-record-field record field
+Return the value of @var{field} of @var{record}.  @var{field} may be
+@code{firstname}, @code{lastname}, @code{name} (full name, first name
+first), @code{name-lf} (last name first), @code{affix},
+@code{organization}, @code{aka}, @code{aka-all} (akas plus mail-akas),
+@code{mail}, @code{mail-aka} (the name parts of the mail addresses),
+@code{mail-canon} (the canonical mail addresses), @code{phone},
+@code{address}, @code{uuid}, @code{creation-date}, @code{timestamp} or
+@code{xfields}.  Any other symbol is taken to be the label of an
+xfield, and the value of that xfield is returned.
+@end deffn
+
+@deffn Function bbdb-record-set-field record field value &optional merge check
+Set @var{field} of @var{record} to @var{value} and return @var{value}.
+@var{field} may take the same values as for @code{bbdb-record-field},
+except for the derived ones (@code{name-lf}, @code{aka-all},
+@code{mail-aka}, @code{mail-canon}); @code{name} accepts either a
+single string or a cons @code{(@var{first} . @var{last})}.
+
+If @var{merge} is non-@code{nil}, merge @var{value} with the current
+value.  If @var{check} is non-@code{nil}, check syntactically that
+@var{field} may take @var{value}.
+
+This updates the hash table but @emph{not} the database; see
+@code{bbdb-change-record} below.
+@end deffn
+
+@deffn Function bbdb-search records &rest spec
+Search @var{records} for fields matching @var{spec}.  The supported
+keywords, each of which may appear more than once, are
+@code{:name}, @code{:name-fl}, @code{:all-names}, @code{:affix},
+@code{:aka}, @code{:organization}, @code{:mail}, @code{:xfield},
+@code{:creation-date} and @code{:timestamp}, each taking a regexp.  For
+@code{:xfield} the regexp may also be a cons @code{(@var{label}
+. @var{regexp})}; a @var{label} of @code{*} matches all xfields.
+
+Three further keywords control the search itself:
+
+@table @code
+@item :bool @var{fun}
+Combine the individual field searches with @var{fun}, which must accept
+as many arguments as there are search keywords.  The default is
+@code{or}; @code{and} requires all fields to match.
+@item :invert @var{val}
+Invert the search if @var{val} is non-@code{nil}.
+@item :case-fold @var{val}
+Ignore case if @var{val} is non-@code{nil}.  Defaults to
+@code{bbdb-case-fold-search}.
+@end table
+
+For fast exact searches that use BBDB's hash table but do not accept
+regexps, see @code{bbdb-message-search}.
+@end deffn
+
+@deffn Function bbdb-create-internal &rest args
+Create and return a new record.  This is the function to call from
+Lisp; the command @code{bbdb-create} is for interactive use only.
+@end deffn
+
+@node Changing Records Safely
+@section Changing records safely
+
+@cindex hacking BBDB
+@cindex modifying records from Lisp
+If you write your own functions and commands to modify BBDB records, do
+not modify the records directly.  The recommended sequence of calls is:
 
 @enumerate
 @item
-This is the first item.
+One or more calls of @code{bbdb-record-set-field} for the fields to be
+changed.  This not only sets the fields but also maintains the
+integrity of the database, and it insulates your code from possible
+future changes to BBDB's innermost internals.
 
 @item
-This is the second item.
+A call of @code{bbdb-change-record}, which updates the database after
+the record has changed and redisplays it.
+
+@item
+For newly created records, a call of @code{bbdb-display-records}.
 @end enumerate
 
+@deffn Function bbdb-change-record record &optional need-to-sort new-record
+Update the database and the display after @var{record} has been
+changed.
+@end deffn
 
-@node Copying, GNU Free Documentation License, First Chapter, Top
+@deffn Function bbdb-display-records records &optional layout append
+Display @var{records} in the @file{*BBDB*} buffer.
+@end deffn
+
+@node Hooks
+@section Hooks
+
+@vindex bbdb-after-read-db-hook
+@vindex bbdb-before-save-hook
+@vindex bbdb-after-save-hook
+@vindex bbdb-create-hook
+@vindex bbdb-change-hook
+@vindex bbdb-after-change-hook
+@vindex bbdb-notice-mail-hook
+@vindex bbdb-notice-record-hook
+@vindex bbdb-display-hook
+@vindex bbdb-mode-hook
+@vindex bbdb-initialize-hook
+@multitable @columnfractions .35 .65
+@headitem Hook @tab Run
+@item @code{bbdb-initialize-hook} @tab after @code{bbdb-initialize}
+@item @code{bbdb-after-read-db-hook} @tab after @code{bbdb-file} is read
+@item @code{bbdb-before-save-hook} @tab before saving @code{bbdb-file}
+@item @code{bbdb-after-save-hook} @tab after saving @code{bbdb-file}
+@item @code{bbdb-create-hook} @tab with each new record
+@item @code{bbdb-change-hook} @tab before a record is changed
+@item @code{bbdb-after-change-hook} @tab after a record is changed
+@item @code{bbdb-notice-mail-hook} @tab when a mail address is noticed in a message
+@item @code{bbdb-notice-record-hook} @tab when a record is noticed in a message
+@item @code{bbdb-display-hook} @tab after the @file{*BBDB*} buffer is filled in
+@item @code{bbdb-mode-hook} @tab when the @file{*BBDB*} buffer is created
+@end multitable
+
+@node Bugs
+@chapter Reporting bugs
+
+@cindex bugs
+@cindex mailing list
+@cindex support
+Questions, comments, suggestions and bug reports go to the BBDB mailing
+list, @email{bbdb-user@@nongnu.org}.  To subscribe, visit
+@uref{https://lists.nongnu.org/mailman/listinfo/bbdb-user}.
+
+@findex bbdb-version
+Please say which version of BBDB you are using.  @kbd{M-x bbdb-version}
+tells you.
+
+@deffn Command bbdb-version &optional arg
+Display the BBDB version.  With a prefix argument, insert it at point.
+@end deffn
+
+@node Copying
 @appendix GNU GENERAL PUBLIC LICENSE
 @include gpl.texi
 
-@node GNU Free Documentation License, Index, Copying, Top
+@node GNU Free Documentation License
 @appendix GNU Free Documentation License
 @include doclicense.texi
 
-@node Index,  , GNU Free Documentation License, Top
+@node Index
 @unnumbered Index
 
 @printindex cp

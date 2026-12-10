@@ -15,7 +15,7 @@
 ;; GNU General Public License for more details.
 
 ;; You should have received a copy of the GNU General Public License
-;; along with BBDB.  If not, see <http://www.gnu.org/licenses/>.
+;; along with BBDB.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;; Commentary:
 ;; This file contains the BBDB interface to notmuch.
@@ -24,12 +24,17 @@
 ;;; Code:
 
 (require 'bbdb)
-(when t     ;Don't require during compilation, since elpa-notmuch might not be installed!
+;; Wrapping these in `when t' keeps the byte compiler from loading them
+;; at compile time, as Notmuch need not be installed when BBDB is built.
+(when t
   (require 'notmuch-show)
   (require 'notmuch-tree))
 
 (defvar notmuch-show-mode-map)
 (defvar notmuch-tree-mode-map)
+
+(declare-function notmuch-show-get-message-properties "notmuch-show" ())
+(declare-function notmuch-tree-get-message-properties "notmuch-tree" ())
 
 ;;;###autoload
 (defun bbdb/notmuch-header (header)
@@ -51,5 +56,7 @@ Do not call this in your init file.  Use `bbdb-initialize'."
   (dolist (m (list notmuch-show-mode-map notmuch-tree-mode-map))
     (define-key m ":" 'bbdb-mua-display-sender)
     (define-key m ";" 'bbdb-mua-edit-field-sender)))
+
+(provide 'bbdb-notmuch)
 
 ;;; bbdb-notmuch.el ends here

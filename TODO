@@ -1,6 +1,6 @@
 BBDB todo List                                                   -*-outline-*-
 
-Copyright (C) 2011-2017 Free Software Foundation, Inc.
+Copyright (C) 2011-2025 Free Software Foundation, Inc.
 See the end of the file for license conditions.
 
 * Bug fixes
@@ -11,23 +11,23 @@ See the end of the file for license conditions.
    Compile list of changes BBDB v3 versus v2.x.
    Which variables / functions / commands / key bindings / concepts
    in v3 have replaced which ones from v2?
+   The "Upgrading" chapter of the manual is a start; it is not
+   yet an exhaustive concordance.
 
    Is it possible / meaningful to set up a file bbdb-v2.el with
    aliases for v2 variable and function names mapping to the names
    used in v3?
 
-** Update / rewrite texinfo manual
-
 ** Copyright
    Identify contributors.  Assign copyright to FSF.
 
-** Get BBDB on the GNU ELPA
-
 ** Write BBDB tests using ERT
+   There are currently no automated tests at all.  A "make check"
+   target exercising the record accessors, the search functions,
+   the file reader/writer, and the migration code would be the
+   single most useful addition to the build.
 
 * Features
-
-** Command bbdb-copy-fields-as-kill
 
 ** Prioritize BBDB records
    2011-04-11 Sam Steingold <sds@gnu.org>
@@ -87,4 +87,4 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with BBDB.  If not, see <http://www.gnu.org/licenses/>.
+along with BBDB.  If not, see <https://www.gnu.org/licenses/>.
