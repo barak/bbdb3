@@ -1,0 +1,55 @@
+#!/bin/sh
+# Regenerate the 800x600 PNG uploaded to
+#   https://screenshots.debian.net/package/elpa-bbdb3
+# (and .../package/bbdb3).
+#
+# Usage, from the top of a source tree in which BBDB has been built
+# ("autoreconf -fi && ./configure && make"):
+#
+#   debian/screenshot/make-screenshot [OUTPUT.png]
+#
+# Needs: emacs (a GUI build), xvfb, imagemagick, fonts-dejavu-core.
+# It runs Emacs on a private Xvfb display with no window manager, so the
+# image has no window decorations.  bbdb-screenshot.el stages the
+# contents: fictional contacts only.
+
+set -e
+
+out=$(realpath -m "${1:-bbdb-screenshot.png}")
+here=$(dirname "$(realpath "$0")")
+lisp=$(realpath lisp)
+want_w=800
+want_h=600
+
+if [ ! -f "$lisp/bbdb-loaddefs.el" ]; then
+    echo "$0: build BBDB first (no $lisp/bbdb-loaddefs.el)" >&2
+    exit 1
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Emacs is placed at 0,0 on a larger black screen; -trim then finds the
+# frame's real size.
+shoot () {
+    BBDB_LISP_DIR=$lisp BBDB_SHOT_DIR=$tmp BBDB_SHOT_OUT=$tmp/root.png \
+    BBDB_SHOT_SIZE=$1x$2 GDK_BACKEND=x11 \
+        xvfb-run -a -s '-screen 0 1200x900x24' \
+        emacs -Q -l "$here/bbdb-screenshot.el" >/dev/null 2>&1
+    rm -f "$tmp/bbdb"
+    set -- $(convert "$tmp/root.png" -trim -format '%w %h' info:)
+    got_w=$1 got_h=$2
+}
+
+# GTK adds a little to the requested frame size, so take a measuring
+# shot first, then ask for that much less.
+shoot $want_w $want_h
+if [ "$got_w" != $want_w ] || [ "$got_h" != $want_h ]; then
+    shoot $((2 * want_w - got_w)) $((2 * want_h - got_h))
+fi
+if [ "$got_w" != $want_w ] || [ "$got_h" != $want_h ]; then
+    echo "$0: warning: frame is ${got_w}x${got_h}, not ${want_w}x${want_h}" >&2
+fi
+
+convert "$tmp/root.png" -crop ${want_w}x${want_h}+0+0 +repage -strip "$out"
+echo "$out"
