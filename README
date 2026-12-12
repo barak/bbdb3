@@ -63,7 +63,7 @@ the details):
 
 0) (BBDB development version only)
 
-   Run `autogen.sh' in the top directory of the BBDB code.  This
+   Run `autoreconf -fi' in the top directory of the BBDB code.  This
    creates the `configure' script required for step 1).  Users of a
    release tarball can skip this step.
 

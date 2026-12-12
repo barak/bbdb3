@@ -39,6 +39,8 @@ loaded later.
     manual, which needs a TeX installation, is opt-in via --enable-pdf.
     configure prints a summary of what it found.
 *** The autotools auxiliary files now live in the build-aux directory.
+*** autogen.sh has been removed.  To generate configure in a git
+    checkout, run "autoreconf -fi".
 *** "make elpa" works in VPATH builds and includes the generated
     bbdb-site.el and bbdb-pkg.el.
 *** makefile-temp, for building without autotools, handles Notmuch and

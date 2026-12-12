@@ -30,8 +30,6 @@ endif
 # by Automake all by themselves.
 dist_doc_DATA = AUTHORS COPYING ChangeLog NEWS README TODO
 
-EXTRA_DIST = autogen.sh
-
 BBDB_ELPA_DIR = bbdb-$(PACKAGE_VERSION)
 BBDB_ELPA_PACKAGE = $(BBDB_ELPA_DIR).tar
 
