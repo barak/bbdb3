@@ -3,7 +3,7 @@
 ;; Copyright (C) 2010-2023  Free Software Foundation, Inc.
 
 ;; Maintainer: Roland Winkler <winkler@gnu.org>
-;; Version: 3.2.2d
+;; Version: 3.3.0
 ;; Package-Requires: ((emacs "25.1"))
 ;; Keywords: comm convenience mail news
 ;; URL: https://savannah.nongnu.org/projects/bbdb/

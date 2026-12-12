@@ -7,7 +7,7 @@ phone numbers and the like.  It can be linked with various Emacs mail
 clients (Message and Mail mode, Rmail, Gnus, MH-E, Mu4e, VM, Notmuch,
 and Wanderlust).  BBDB is fully customizable.
 
-BBDB 3.2.2d requires GNU Emacs 25.1 or newer.
+BBDB 3.3.0 requires GNU Emacs 25.1 or newer.
 
 ==================================================================
 Documentation
