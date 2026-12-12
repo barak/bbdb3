@@ -337,7 +337,9 @@ meant to be foolproof.
 @cindex bbdb-loaddefs.el
 @vindex load-path
 If you installed BBDB from ELPA, it is already on your @code{load-path}
-and its autoloads are already in place.  Otherwise, if the BBDB Lisp
+and its autoloads are already in place, so there is nothing to load;
+in particular, an ELPA installation has no @file{bbdb-loaddefs.el}.
+Otherwise, if the BBDB Lisp
 files are in @file{/path/to/bbdb/lisp}, put this in your init file:
 
 @lisp

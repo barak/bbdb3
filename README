@@ -114,7 +114,9 @@ the details):
 
    That adds "/path/to/bbdb/lisp" to the load-path and defines all of
    BBDB's autoloads, so it is all you need to make BBDB known to
-   Emacs.  Packages installed from ELPA need neither this nor step 3.
+   Emacs.  Packages installed from ELPA need neither this nor step 3:
+   package.el sets up the load-path and the autoloads itself, and an
+   ELPA installation does not contain bbdb-loaddefs.el.
 
    To hook BBDB into your mail reader, call bbdb-initialize, e.g.
 
