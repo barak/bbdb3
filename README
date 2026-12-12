@@ -7,7 +7,7 @@ phone numbers and the like.  It can be linked with various Emacs mail
 clients (Message and Mail mode, Rmail, Gnus, MH-E, Mu4e, VM, Notmuch,
 and Wanderlust).  BBDB is fully customizable.
 
-BBDB 3.2.2d requires GNU Emacs 25.1 or newer.
+BBDB 3.3.0 requires GNU Emacs 25.1 or newer.
 
 ==================================================================
 Documentation
@@ -63,7 +63,7 @@ the details):
 
 0) (BBDB development version only)
 
-   Run `autogen.sh' in the top directory of the BBDB code.  This
+   Run `autoreconf -fi' in the top directory of the BBDB code.  This
    creates the `configure' script required for step 1).  Users of a
    release tarball can skip this step.
 
@@ -114,7 +114,9 @@ the details):
 
    That adds "/path/to/bbdb/lisp" to the load-path and defines all of
    BBDB's autoloads, so it is all you need to make BBDB known to
-   Emacs.  Packages installed from ELPA need neither this nor step 3.
+   Emacs.  Packages installed from ELPA need neither this nor step 3:
+   package.el sets up the load-path and the autoloads itself, and an
+   ELPA installation does not contain bbdb-loaddefs.el.
 
    To hook BBDB into your mail reader, call bbdb-initialize, e.g.
 

@@ -220,7 +220,7 @@ See also @uref{https://savannah.nongnu.org/projects/bbdb/}.
 
 @subsection Generating @command{configure}
 
-@cindex autogen.sh
+@cindex autoreconf
 @cindex autoconf
 @cindex automake
 The git repository does not contain the @command{configure} script.
@@ -228,12 +228,11 @@ If you build from git rather than from a release tarball, generate it
 first:
 
 @example
-./autogen.sh
+autoreconf -fi
 @end example
 
 @noindent
-This runs @command{autoreconf} and needs GNU Autoconf 2.69 or newer and
-GNU Automake 1.13 or newer.  Tarball users can skip this step.
+This needs GNU Autoconf 2.69 or newer and GNU Automake 1.13 or newer.  Tarball users can skip this step.
 
 @subsection Configuring
 
@@ -337,7 +336,9 @@ meant to be foolproof.
 @cindex bbdb-loaddefs.el
 @vindex load-path
 If you installed BBDB from ELPA, it is already on your @code{load-path}
-and its autoloads are already in place.  Otherwise, if the BBDB Lisp
+and its autoloads are already in place, so there is nothing to load;
+in particular, an ELPA installation has no @file{bbdb-loaddefs.el}.
+Otherwise, if the BBDB Lisp
 files are in @file{/path/to/bbdb/lisp}, put this in your init file:
 
 @lisp

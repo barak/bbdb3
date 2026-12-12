@@ -5,8 +5,8 @@ See the end of the file for license conditions.
 
 This file is about changes in BBDB version 3.
 
-* BBDB 3.2.2d
-** BBDB 3.2.2d requires GNU Emacs 25.1 or newer.
+* BBDB 3.3.0
+** BBDB 3.3.0 requires GNU Emacs 25.1 or newer.
 Support for GNU Emacs 24 has been discontinued.  The compatibility code
 for Emacs 23 and 24 has been removed from the lisp sources.
 
@@ -17,8 +17,19 @@ interfaces to the mail user agents, the utilities, upgrading from
 BBDB 2, and the programming interface.  Material that used to live only
 in README has been merged into it.
 
-** Support for the notmuch mua.
-See bbdb-notmuch.el and the configure option --with-notmuch-dir.
+** ELPA installations do not contain bbdb-loaddefs.el.
+package.el sets up BBDB's load-path and autoloads itself, so an init
+file should not (require 'bbdb-loaddefs) when BBDB comes from ELPA.
+bbdb-loaddefs.el is still generated for, and needed by, installations
+built from the source tree.
+
+** (bbdb-initialize 'sc) now works when Supercite is already loaded.
+It used the obsolete sc-load-hook, which runs only when Supercite is
+loaded later.
+
+** The MH-E interface uses advice-add instead of the obsolete defadvice.
+
+** bbdb.el has Keywords and URL headers for package.el.
 
 ** Build changes
 *** Building in a separate directory (VPATH build) now works.
@@ -26,7 +37,18 @@ See bbdb-notmuch.el and the configure option --with-notmuch-dir.
     machinery of a particular Emacs version.
 *** --enable-docs now refers to the info manual.  Building the PDF
     manual, which needs a TeX installation, is opt-in via --enable-pdf.
+    configure prints a summary of what it found.
 *** The autotools auxiliary files now live in the build-aux directory.
+*** autogen.sh has been removed.  To generate configure in a git
+    checkout, run "autoreconf -fi".
+*** "make elpa" works in VPATH builds and includes the generated
+    bbdb-site.el and bbdb-pkg.el.
+*** makefile-temp, for building without autotools, handles Notmuch and
+    respects $(prefix).
+
+* BBDB 3.2.2d
+** Support for the notmuch mua.
+See bbdb-notmuch.el and the configure option --with-notmuch-dir.
 
 * BBDB 3.2.2b
 ** Bug fix
