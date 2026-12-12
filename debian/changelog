@@ -23,9 +23,11 @@ bbdb3 (3.3.0-1) unstable; urgency=medium
     - d/control: Build-Depends: drop emacs, mu4e, wl and elpa-notmuch; add
       dh-sequence-elpa and texinfo.
     - d/control: Section: editors.
-    - d/NEWS: tell users not to load bbdb-loaddefs from init files.
+    - Ship a stub bbdb-loaddefs.el so init files that still do
+      (require 'bbdb-loaddefs) keep working.
+    - d/NEWS: tell users they no longer need to load bbdb-loaddefs.
 
- -- Barak A. Pearlmutter <bap@debian.org>  Fri, 11 Dec 2026 12:46:03 +0000
+ -- Barak A. Pearlmutter <bap@debian.org>  Sat, 12 Dec 2026 18:51:13 +0000
 
 bbdb3 (3.2.2d-3) unstable; urgency=medium
 

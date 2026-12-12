@@ -22,14 +22,16 @@ override_dh_auto_build:
 
 # Instead of "make install", stage what belongs in the ELPA package, as
 # upstream's "make elpa" does: the Lisp sources, including the generated
-# bbdb-site.el and bbdb-pkg.el, plus bbdb.sty.  Leave out bbdb-loaddefs.el
-# (dh_elpa generates bbdb-autoloads.el instead) and the build-only
-# bbdb-genloaddefs.el.  debian/elpa installs from the staging area.
+# bbdb-site.el and bbdb-pkg.el, plus bbdb.sty.  Leave out the build-only
+# bbdb-genloaddefs.el, and replace bbdb-loaddefs.el (dh_elpa generates
+# bbdb-autoloads.el instead) with a stub that keeps old init files working.
+# debian/elpa-bbdb3.elpa installs from the staging area.
 override_dh_auto_install:
 	rm -rf $(STAGE)
 	mkdir -p $(STAGE)
 	cp -p lisp/*.el tex/bbdb.sty $(STAGE)
-	rm $(STAGE)/bbdb-loaddefs.el $(STAGE)/bbdb-genloaddefs.el
+	rm $(STAGE)/bbdb-genloaddefs.el
+	cp -p debian/bbdb-loaddefs.el $(STAGE)
 
 # Catch a mismatch between ELPA_DIR and where dh_elpa put things.
 execute_after_dh_elpa:
